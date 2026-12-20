@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pequeno explorador</title>
+<meta name="claude:search" content="Jogo educativo colorido em português para crianças, com mundos de letras, números de 0 a 50, animais, lugares com água, formas, cores, posições como embaixo e dentro, mapa do Brasil por regiões, labirinto, um cantinho para crianças de 3 anos e uma área de desafios para adolescentes com geografia, matemática, química, história e filosofia. As crianças tocam nas cartas para ouvir as palavras e jogam quizzes para ganhar estrelas.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffd23f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fredoka-500.woff2) format("woff2")}@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fredoka-600.woff2) format("woff2")}@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fredoka-700.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4cc,#1d2147);--ink:light-dark(#2b2340,#fff6e8);--card:light-dark(#ffffff,#2c336b);--soft:light-dark(#ffe9a8,#262c5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Fredoka,"Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #4361ee;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:900px;margin:auto}
+.top h1{flex:1;margin:0;font-size:24px;font-weight:700}
+.btn{border:0;border-radius:20px;padding:10px 18px;min-height:52px;min-width:52px;font-size:22px;font-weight:600;background:var(--card);box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.stars{background:#ffd23f;color:#3a2a00;border-radius:20px;padding:8px 14px;font-weight:700;font-size:22px}
+#tip{max-width:868px;margin:0 auto 12px;background:#ff5a5f;color:#fff;border-radius:20px;padding:12px 16px;font-size:17px}
+main{max-width:900px;margin:auto;padding:0 16px 40px}
+.hero{border-radius:32px;background:linear-gradient(#6ec6ff,#a8e4ff);color:#123;padding:26px 20px 22px;position:relative;overflow:hidden;margin-bottom:18px;min-height:190px}
+.hero h2{margin:0;font-size:clamp(34px,8vw,52px);line-height:1.05;position:relative}
+.hero p{margin:8px 0 0;font-size:20px;position:relative;max-width:20em}
+.hero .fl{position:absolute;font-size:48px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(6deg)}}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.world{border:0;border-radius:30px;padding:16px;color:#fff;text-align:left;min-height:160px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 7px 0 rgba(0,0,0,.2);transition:transform .08s}
+.world:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.world .ic{font-size:54px;line-height:1}
+.world b{font-size:28px;display:block;line-height:1.05}
+.world span{font-size:17px;opacity:.95}
+.world.new{position:relative}.world.new::after{content:"Novo!";position:absolute;top:12px;right:12px;background:#ffd23f;color:#3a2a00;border-radius:12px;padding:2px 10px;font-size:15px;font-weight:700}
+.wtop{border-radius:32px;color:#fff;padding:24px 20px;text-align:center;margin-bottom:18px}
+.wtop .ic{font-size:90px;line-height:1}
+.wtop h2{margin:6px 0 0;font-size:42px;line-height:1.05}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mode{border:0;border-radius:28px;padding:22px 12px;font-size:28px;font-weight:700;background:var(--card);box-shadow:0 7px 0 rgba(0,0,0,.18)}
+.mode i{display:block;font-style:normal;font-size:56px}
+.mode:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+</style>
+<style>
+.card{background:var(--card);border-radius:34px;padding:18px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.12);border:0;width:100%;display:block}
+.vis{min-height:220px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.emo{font-size:150px;line-height:1.1}
+.let{font-size:150px;font-weight:700;line-height:1}
+.let small{font-size:90px;margin-left:12px;opacity:.75}
+.num{font-size:130px;font-weight:700;line-height:1}
+.blocks{display:flex;flex-direction:column;gap:5px;align-items:center;width:100%}
+.row{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.row i{width:20px;height:20px;border-radius:6px;display:block}
+.ten i{background:#4361ee}.one i{background:#ff8c42}
+.vis svg{width:100%;max-width:420px;border-radius:24px;display:block}
+.vis svg.sh{max-width:240px}
+.ex{font-size:56px;width:100%;line-height:1.2}
+.mix{display:flex;align-items:center;justify-content:center;gap:6px;font-size:44px;font-weight:700;width:100%}
+.mix svg{width:30%;max-width:120px}
+.lbl{font-size:36px;font-weight:700;margin-top:10px;line-height:1.1}
+.nav{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.nav .btn{font-size:30px;flex:1;max-width:160px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:8px}
+.th{border:0;border-radius:16px;background:var(--soft);min-height:64px;font-size:28px;font-weight:700;padding:4px;display:flex;align-items:center;justify-content:center}
+.th svg{width:100%;border-radius:10px;display:block}
+.th.on{outline:4px solid #ff5a5f}
+</style>
+<style>
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--soft);display:block}
+.dots i.ok{background:#ffd23f}.dots i.now{background:#ff5a5f}
+.ask{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:28px;padding:12px 16px;margin-bottom:16px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.ask p{margin:0;font-size:25px;font-weight:600;flex:1;line-height:1.15}
+.ask b{color:#ff5a5f}
+.ask .btn{background:#ffd23f;color:#3a2a00}
+.extra{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:46px;background:var(--card);border-radius:28px;padding:12px;margin-bottom:16px}
+.extra svg{width:110px}
+.extra .bigemo{font-size:100px;line-height:1}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{border:0;border-radius:28px;background:var(--card);min-height:140px;font-size:90px;font-weight:700;line-height:1;box-shadow:0 7px 0 rgba(0,0,0,.15);padding:8px;display:flex;align-items:center;justify-content:center;transition:transform .1s,opacity .2s}
+.opt svg{width:100%;border-radius:20px;display:block}
+.opt svg.sh{width:80%}
+.opt:active{transform:translateY(5px)}
+.opt.bad{opacity:.3;animation:shake .4s}
+.opt.good{background:#49c46b;color:#fff;transform:scale(1.04)}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.win{text-align:center;padding:30px 10px}
+.win .big{font-size:110px;line-height:1}
+.win h2{font-size:44px;margin:10px 0;line-height:1.05}
+.pop{position:fixed;font-size:44px;pointer-events:none;animation:up 1.2s ease-out forwards;z-index:9}
+@keyframes up{to{transform:translateY(-180px) scale(1.4);opacity:0}}
+.note{font-size:14px;opacity:.7;text-align:center;margin-top:22px}
+</style>
+<style>
+.mz{background:var(--card);border-radius:28px;padding:12px;box-shadow:0 8px 0 rgba(0,0,0,.12);touch-action:none}
+.mz svg{width:100%;max-width:520px;display:block;margin:auto}
+.mzhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:22px;font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:360px;margin:16px auto 0}
+.pad .btn{min-height:72px;font-size:22px;line-height:1.05;padding:6px}
+.pad .btn i{display:block;font-style:normal;font-size:32px}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.mz.bump{animation:shake .3s}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tile{border:0;border-radius:30px;min-height:150px;font-size:24px;font-weight:700;color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.2)}
+.tile i{display:block;font-style:normal;font-size:70px;line-height:1.1}
+.tile:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.big{border:0;border-radius:26px;background:var(--card);min-height:110px;font-size:70px;line-height:1;box-shadow:0 6px 0 rgba(0,0,0,.14);position:relative}
+.big.hop{animation:hop .5s}
+@keyframes hop{40%{transform:translateY(-22px) scale(1.15)}}
+.bal{background:none;box-shadow:none;font-size:84px;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{50%{transform:translateY(-10px) rotate(-5deg)}}
+.big b{position:absolute;top:6px;right:10px;background:#ffd23f;color:#3a2a00;border-radius:50%;width:40px;height:40px;font-size:26px;display:flex;align-items:center;justify-content:center}
+.board.many{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.board.many .big{min-height:72px;font-size:40px;border-radius:18px}.board.many .big b{width:28px;height:28px;font-size:17px;top:2px;right:2px}
+.counter{text-align:center;font-size:72px;font-weight:700;line-height:1;margin:4px 0 14px}
+</style>
+<header class="top"><button class="btn" id="home" aria-label="Início">🏠</button><h1>Pequeno explorador</h1><div class="stars" id="stars">⭐ 0</div></header>
+<div id="tip" hidden>🔇 A voz não tocou. Aumente o volume e confira se o aparelho tem a voz em português instalada (Configurações → Acessibilidade → Saída de texto para fala).</div>
+<main id="app"></main>
+<script>
+{
+// ================= helpers =================
+const rnd=n=>Math.floor(Math.random()*n),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const pickOthers=(len,t,k,ok=()=>true)=>{const out=[t];let tries=0;while(out.length<k&&tries++<500){const c=rnd(len);if(!out.includes(c)&&ok(c))out.push(c)}return shuf(out)};
+
+// ================= letters, numbers, animals, water =================
+const LN=['á','bê','cê','dê','é','éfe','gê','agá','i','jota','cá','éle','ême','ene','ó','pê','quê','erre','ésse','tê','u','vê','dáblio','xis','ípsilon','zê'];
+const LW=[['Abelha','🐝'],['Bola','⚽'],['Casa','🏠'],['Dado','🎲'],['Elefante','🐘'],['Foca','🦭'],['Gato','🐱'],['Hipopótamo','🦛'],['Ilha','🏝️'],['Jacaré','🐊'],['Kiwi','🥝'],['Leão','🦁'],['Maçã','🍎'],['Navio','🚢'],['Ovo','🥚'],['Pato','🦆'],['Queijo','🧀'],['Rato','🐭'],['Sol','☀️'],['Tartaruga','🐢'],['Uva','🍇'],['Vaca','🐮'],['Waffle','🧇'],['Xícara','☕'],['Yakisoba','🍜'],['Zebra','🦓']];
+const AN=[['cachorro','🐶','O cachorro faz au au!','o'],['gato','🐱','O gato faz miau!','o'],['vaca','🐮','A vaca faz muuu!','a'],['cavalo','🐴','O cavalo relincha: iiirrí!','o'],['porco','🐷','O porco faz óinc óinc!','o'],['galinha','🐔','A galinha faz có có có!','a'],['pato','🦆','O pato faz quá quá!','o'],['ovelha','🐑','A ovelha faz méé!','a'],['cabra','🐐','A cabra faz béé!','a'],['coelho','🐰','O coelho pula e adora cenoura!','o'],['leão','🦁','O leão ruge: roar!','o'],['tigre','🐯','O tigre tem listras laranja e pretas!','o'],['elefante','🐘','O elefante tem uma tromba comprida!','o'],['girafa','🦒','A girafa tem um pescoço bem comprido!','a'],['zebra','🦓','A zebra tem listras pretas e brancas!','a'],['macaco','🐒','O macaco faz uh uh ah ah!','o'],['urso','🐻','O urso faz grrr!','o'],['panda','🐼','O panda adora comer bambu!','o'],['raposa','🦊','A raposa tem um rabo grande e fofo!','a'],['lobo','🐺','O lobo uiva: auuuuu!','o'],['sapo','🐸','O sapo faz croac!','o'],['tartaruga','🐢','A tartaruga carrega a casa nas costas!','a'],['cobra','🐍','A cobra faz sssss!','a'],['jacaré','🐊','O jacaré tem muitos dentes afiados!','o'],['peixe','🐟','O peixe nada na água!','o'],['golfinho','🐬','O golfinho adora pular e brincar!','o'],['baleia','🐳','A baleia é o maior animal do mar!','a'],['polvo','🐙','O polvo tem oito braços!','o'],['tubarão','🦈','O tubarão nada muito rápido!','o'],['coruja','🦉','A coruja faz uh uh!','a'],['pinguim','🐧','O pinguim anda gingando no gelo!','o'],['borboleta','🦋','A borboleta tem asas lindas!','a'],['abelha','🐝','A abelha faz zzzz!','a'],['camelo','🐫','O camelo tem corcovas nas costas!','o'],['canguru','🦘','O canguru pula bem alto!','o']];
+const sv=b=>`<svg viewBox="0 0 160 120" aria-hidden="true">${b}</svg>`;
+const SKY='<rect width="160" height="120" fill="#a8defc"/>',SUN='<circle cx="136" cy="20" r="11" fill="#ffd23f"/>';
+const cloud=(x,y)=>`<g fill="#fff"><circle cx="${x}" cy="${y}" r="7"/><circle cx="${x+9}" cy="${y-3}" r="9"/><circle cx="${x+19}" cy="${y}" r="7"/></g>`;
+const wave=(y,c)=>`<path d="M-5 ${y} q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const tree=(x,y)=>`<rect x="${x-2}" y="${y}" width="4" height="10" fill="#8a5a2b"/><circle cx="${x}" cy="${y-2}" r="8" fill="#2f9e44"/>`;
+const house=(x,y,c)=>`<rect x="${x}" y="${y}" width="12" height="10" fill="#fff"/><path d="M${x-2} ${y} l8 -7 8 7z" fill="${c}"/>`;
+const boat=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 h38 l-7 10 h-24z" fill="#e8483b"/><path d="M19 0 V-30" stroke="#5a3a1a" stroke-width="2"/><path d="M21 -28 l15 26 h-15z" fill="#fff"/></g>`;
+const WA=[
+['ocean','An ocean is a huge body of salty water. It is the biggest of all!',SKY+SUN+cloud(18,20)+'<rect y="45" width="160" height="75" fill="#1565c0"/>'+wave(55,'#cfe9ff')+wave(75,'#7fbfff')+wave(100,'#7fbfff')+'<path d="M80 94 q-1 -12 -15 -16 q11 -1 15 7 q4 -8 15 -7 q-14 4 -15 16z" fill="#0d3b75"/>'],
+['sea','A sea is salty water, smaller than an ocean, with land close by.',SKY+SUN+cloud(60,18)+'<rect y="55" width="160" height="65" fill="#1e88e5"/><path d="M0 50 Q25 45 45 58 L38 120 H0Z" fill="#6cc04a"/><path d="M160 48 Q132 46 118 60 L126 120 H160Z" fill="#6cc04a"/>'+wave(98,'#bfe3ff')+boat(62,84,1)],
+['river','A river is fresh water that flows a long, long way to the sea.','<rect width="160" height="120" fill="#79c95b"/><rect width="160" height="28" fill="#a8defc"/><path d="M0 28 Q40 14 80 26 T160 24 V30 H0Z" fill="#4f9e3a"/><path d="M70 28 C48 50 112 62 82 86 S52 112 62 120 H98 C88 110 124 92 104 78 S74 48 84 28Z" fill="#2b8ee8"/>'+tree(25,60)+tree(135,55)+tree(30,100)+tree(140,100)],
+['lake','A lake is a big pool of water with land all around it.',SKY+'<path d="M0 55 L35 18 L62 50 L92 12 L130 52 L160 30 V60 H0Z" fill="#8b95a8"/><path d="M35 18 L28 27 L42 27Z M92 12 L84 22 L100 22Z" fill="#fff"/><rect y="52" width="160" height="68" fill="#79c95b"/><ellipse cx="80" cy="88" rx="58" ry="22" fill="#2b8ee8"/><ellipse cx="80" cy="84" rx="38" ry="9" fill="#5aa9f0"/>'+tree(12,70)+tree(150,72)+tree(140,110)],
+['pond','A pond is a small, calm pool of water. Frogs love ponds!','<rect width="160" height="120" fill="#79c95b"/><ellipse cx="80" cy="66" rx="50" ry="32" fill="#3d9be9"/><ellipse cx="62" cy="58" rx="10" ry="6" fill="#2f9e44"/><ellipse cx="72" cy="80" rx="9" ry="5" fill="#2f9e44"/><circle cx="62" cy="56" r="3" fill="#ff7eb6"/><ellipse cx="100" cy="76" rx="11" ry="7" fill="#2f9e44"/><circle cx="96" cy="68" r="4" fill="#3cb44b"/><circle cx="104" cy="68" r="4" fill="#3cb44b"/><circle cx="96" cy="68" r="1.6" fill="#111"/><circle cx="104" cy="68" r="1.6" fill="#111"/><path d="M22 108 L20 72 M30 110 L31 76 M138 106 L140 70" stroke="#5f7d2a" stroke-width="2.5"/><g fill="#7a4b22"><ellipse cx="20" cy="74" rx="3" ry="7"/><ellipse cx="31" cy="78" rx="3" ry="7"/><ellipse cx="140" cy="72" rx="3" ry="7"/></g>'],
+['waterfall','A waterfall is where water falls down from a high cliff. Splash!',SKY+'<rect y="22" width="160" height="12" fill="#79c95b"/><rect x="58" y="22" width="44" height="12" fill="#2b8ee8"/><rect y="34" width="160" height="58" fill="#8a8f99"/><path d="M5 50 h40 M115 70 h40 M15 78 h25" stroke="#6f747e" stroke-width="3"/><rect x="58" y="34" width="44" height="60" fill="#8fd3ff"/><path d="M66 34 v58 M78 34 v58 M90 34 v58" stroke="#fff" stroke-width="3" opacity=".8"/><rect y="90" width="160" height="30" fill="#2b8ee8"/><g fill="#fff"><circle cx="62" cy="92" r="6"/><circle cx="74" cy="95" r="7"/><circle cx="88" cy="94" r="7"/><circle cx="100" cy="92" r="5"/></g>'],
+['stream','A stream is a small, narrow river. You can almost jump over it!','<rect width="160" height="120" fill="#86d16a"/><path d="M-5 30 C35 10 50 80 90 60 S135 95 165 85" stroke="#2b8ee8" stroke-width="12" fill="none" stroke-linecap="round"/><g fill="#9aa0a8"><ellipse cx="40" cy="38" rx="5" ry="3"/><ellipse cx="96" cy="60" rx="5" ry="3"/><ellipse cx="140" cy="80" rx="4" ry="3"/></g><g fill="#ffd23f"><circle cx="20" cy="70" r="3"/><circle cx="70" cy="100" r="3"/><circle cx="130" cy="30" r="3"/></g><g fill="#ff7eb6"><circle cx="35" cy="95" r="3"/><circle cx="110" cy="25" r="3"/><circle cx="150" cy="110" r="3"/></g>'],
+['bay','A bay is where the sea curves into the land, like a big hug.','<rect width="160" height="120" fill="#79c95b"/><path d="M40 120 C10 80 30 28 80 28 S150 80 120 120Z" fill="#2b8ee8" stroke="#f3d98b" stroke-width="5"/><rect y="106" width="160" height="14" fill="#1565c0"/>'+house(14,40,'#e8483b')+house(134,46,'#4361ee')+house(20,80,'#ff8c42')+tree(140,90)+boat(70,78,.6)],
+['swamp','A swamp is wet, muddy land with trees growing in the water.','<rect width="160" height="120" fill="#cfe3c0"/><rect y="62" width="160" height="58" fill="#5e7d4a"/><rect x="24" y="30" width="8" height="38" fill="#6b4a2b"/><rect x="122" y="26" width="8" height="42" fill="#6b4a2b"/><ellipse cx="28" cy="28" rx="22" ry="12" fill="#3d6b35"/><ellipse cx="126" cy="24" rx="24" ry="12" fill="#3d6b35"/><path d="M14 30 v12 M22 34 v14 M36 34 v10 M112 28 v14 M120 30 v16 M136 30 v12" stroke="#7fa35a" stroke-width="2"/><ellipse cx="86" cy="82" rx="16" ry="3" fill="#3f5a2e"/><circle cx="78" cy="79" r="3" fill="#3f5a2e"/><circle cx="86" cy="79" r="3" fill="#3f5a2e"/><circle cx="78" cy="78" r="1.2" fill="#ffe14d"/><circle cx="86" cy="78" r="1.2" fill="#ffe14d"/><g fill="none" stroke="#a9c48c"><circle cx="50" cy="96" r="3"/><circle cx="56" cy="90" r="2"/><circle cx="120" cy="100" r="3"/></g><path d="M8 120 L6 88 M150 120 L152 86" stroke="#4f6b2a" stroke-width="3"/>'],
+['glacier','A glacier is a giant river of ice that moves very, very slowly.','<rect width="160" height="120" fill="#cfeeff"/><path d="M0 70 L40 15 L70 45 L100 10 L160 60 V120 H0Z" fill="#e9f7ff"/><path d="M40 15 L52 60 L30 70Z M100 10 L110 55 L140 50Z" fill="#b5ddf5"/><path d="M60 50 C55 75 50 85 45 100 H115 C105 85 100 70 95 50Z" fill="#9fd4f2"/><path d="M70 60 l5 25 M88 58 l-3 28" stroke="#fff" stroke-width="2"/><rect y="98" width="160" height="22" fill="#2b8ee8"/><path d="M30 106 l8 -7 8 7z M120 108 l6 -6 6 6z" fill="#fff"/>']
+];
+const WAP={ocean:['oceano','O oceano é uma enorme quantidade de água salgada. É o maior de todos!','o'],sea:['mar','O mar é água salgada, menor que o oceano, com terra por perto.','o'],river:['rio','O rio é água doce que corre um caminho bem longo até o mar.','o'],lake:['lago','O lago é uma grande piscina de água com terra em volta toda.','o'],pond:['lagoa','A lagoa é uma água calminha e pequena. Os sapos adoram lagoas!','a'],waterfall:['cachoeira','A cachoeira é onde a água cai de um lugar bem alto. Splash!','a'],stream:['riacho','O riacho é um rio pequeno e estreito. Dá quase para pular por cima!','o'],bay:['baía','A baía é onde o mar entra na terra, como um abraço gigante.','a'],swamp:['pântano','O pântano é uma terra molhada e lamacenta, com árvores dentro da água.','o'],glacier:['geleira','A geleira é um rio gigante de gelo que anda bem, bem devagar.','a']};
+WA.forEach(w=>{const p=WAP[w[0]];w[0]=p[0];w[1]=p[1];w[3]=p[2]});
+const ones=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezesseis','dezessete','dezoito','dezenove'],tens=['','','vinte','trinta','quarenta','cinquenta'];
+const nw=n=>n<20?ones[n]:tens[Math.floor(n/10)]+(n%10?' e '+ones[n%10]:'');
+const nwf=(n,f)=>f?nw(n).replace(/\bum$/,'uma').replace(/\bdois$/,'duas'):nw(n);
+const blocks=n=>{if(!n)return'<div class="lbl" style="font-size:24px">Nada!</div>';let h='';for(let t=0;t<Math.floor(n/10);t++)h+='<div class="row ten">'+'<i></i>'.repeat(10)+'</div>';if(n%10)h+='<div class="row one">'+'<i></i>'.repeat(n%10)+'</div>';return'<div class="blocks">'+h+'</div>'};
+const FR=[['🍎','maçã','maçãs',1],['🍌','banana','bananas',1],['⭐','estrela','estrelas',1],['🐞','joaninha','joaninhas',1],['🎈','balão','balões',0],['🐥','pintinho','pintinhos',0]];
+
+// ================= shapes =================
+const poly=(n,r=42,rot=-90,cx=50,cy=52)=>Array.from({length:n},(_,i)=>{const a=(rot+i*360/n)*Math.PI/180;return(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}).join(' ');
+const ST='stroke="#2b2340" stroke-width="3" stroke-linejoin="round"';
+const shv=b=>`<svg class="sh" viewBox="0 0 100 100" aria-hidden="true">${b}</svg>`;
+const star=()=>Array.from({length:10},(_,i)=>{const r=i%2?19:44,a=(-90+i*36)*Math.PI/180;return(50+r*Math.cos(a)).toFixed(1)+','+(54+r*Math.sin(a)).toFixed(1)}).join(' ');
+const SH=[
+['circle',0,'🍪','A circle is round, with no corners at all. Like a cookie!',`<circle cx="50" cy="50" r="42" fill="#ff5a5f" ${ST}/>`],
+['oval',0,'🥚','An oval is a stretched circle. Like an egg!',`<ellipse cx="50" cy="50" rx="44" ry="28" fill="#ff8c42" ${ST}/>`],
+['triangle',3,'🍕','A triangle has 3 sides and 3 corners. Like a slice of pizza!',`<polygon points="${poly(3,46,-90,50,58)}" fill="#ffd23f" ${ST}/>`],
+['square',4,'🎁','A square has 4 sides, and all of them are the same length.',`<rect x="14" y="14" width="72" height="72" fill="#2fa84f" ${ST}/>`],
+['rectangle',4,'🚪','A rectangle has 4 sides: two long sides and two short sides. Like a door!',`<rect x="6" y="26" width="88" height="48" fill="#4361ee" ${ST}/>`],
+['diamond',4,'🪁','A diamond has 4 sides and stands on its corner, like a kite.',`<polygon points="50,4 84,50 50,96 16,50" fill="#8e44ad" ${ST}/>`],
+['trapezoid',4,'🧺','A trapezoid has 4 sides. The top is shorter than the bottom.',`<polygon points="30,24 70,24 94,78 6,78" fill="#ff7eb6" ${ST}/>`],
+['pentagon',5,'🏠','A pentagon has 5 sides and 5 corners.',`<polygon points="${poly(5,46)}" fill="#0aa5c9" ${ST}/>`],
+['hexagon',6,'🐝','A hexagon has 6 sides. Bees build their honeycomb with hexagons!',`<polygon points="${poly(6,46,0,50,50)}" fill="#ffb703" ${ST}/>`],
+['octagon',8,'🛑','An octagon has 8 sides. A stop sign is an octagon!',`<polygon points="${poly(8,46,-22.5,50,50)}" fill="#e63946" ${ST}/>`],
+['star',null,'⭐','A star has 5 points that stick out.',`<polygon points="${star()}" fill="#ffd60a" ${ST}/>`],
+['heart',null,'❤️','A heart is the shape of love!',`<path d="M50 88 C10 60 4 34 22 20 C36 10 48 20 50 30 C52 20 64 10 78 20 C96 34 90 60 50 88Z" fill="#ff3b5c" ${ST}/>`],
+['crescent',null,'🌙','A crescent is a thin, curved shape, like the moon at night.',`<path d="M62 8 A42 42 0 1 0 62 92 A34 34 0 1 1 62 8Z" fill="#ffd23f" ${ST}/>`],
+['cube',null,'🎲','A cube is a 3D shape, like a box. It has 6 square faces.',`<polygon points="14,34 62,34 62,86 14,86" fill="#ff8c42" ${ST}/><polygon points="14,34 36,14 84,14 62,34" fill="#ffb37a" ${ST}/><polygon points="62,34 84,14 84,66 62,86" fill="#d96b1c" ${ST}/>`],
+['sphere',null,'⚽','A sphere is a 3D shape, round like a ball all the way around.',`<circle cx="50" cy="50" r="42" fill="#4361ee" ${ST}/><path d="M18 58 A34 34 0 0 0 82 58 A34 14 0 0 1 18 58Z" fill="#2a3fb8"/><ellipse cx="36" cy="34" rx="12" ry="8" fill="#fff" opacity=".6"/>`],
+['cone',null,'🍦','A cone is a 3D shape with a point on top and a circle at the bottom.',`<path d="M50 6 L86 80 A36 12 0 0 1 14 80Z" fill="#2fa84f" ${ST}/><ellipse cx="50" cy="80" rx="36" ry="12" fill="#5ccf7a" ${ST}/>`],
+['cylinder',null,'🥫','A cylinder is a 3D shape like a can, with a circle at each end.',`<path d="M18 20 V80 A32 12 0 0 0 82 80 V20" fill="#8e44ad" ${ST}/><ellipse cx="50" cy="20" rx="32" ry="12" fill="#b57edc" ${ST}/>`],
+['pyramid',null,'🔺','A pyramid is a 3D shape. Its sides are triangles that meet at a point on top.',`<polygon points="46,6 10,84 66,92" fill="#ffd23f" ${ST}/><polygon points="46,6 66,92 92,74" fill="#d9a400" ${ST}/>`]
+];
+const SHX={circle:['sphere','oval'],sphere:['circle'],oval:['circle'],triangle:['pyramid','cone'],pyramid:['triangle'],cone:['triangle'],square:['cube'],cube:['square']};
+const SHP={circle:['círculo','O círculo é redondo e não tem nenhum canto. Igual a um biscoito!','o'],oval:['oval','O oval é um círculo esticado. Igual a um ovo!','o'],triangle:['triângulo','O triângulo tem 3 lados e 3 cantos. Igual a uma fatia de pizza!','o'],square:['quadrado','O quadrado tem 4 lados, todos do mesmo tamanho.','o'],rectangle:['retângulo','O retângulo tem 4 lados: dois compridos e dois curtos. Igual a uma porta!','o'],diamond:['losango','O losango tem 4 lados e fica em pé numa ponta, como uma pipa.','o'],trapezoid:['trapézio','O trapézio tem 4 lados. Em cima é mais curto que embaixo.','o'],pentagon:['pentágono','O pentágono tem 5 lados e 5 cantos.','o'],hexagon:['hexágono','O hexágono tem 6 lados. As abelhas fazem o favo de mel com hexágonos!','o'],octagon:['octógono','O octógono tem 8 lados. A placa de PARE é um octógono!','o'],star:['estrela','A estrela tem 5 pontas.','a'],heart:['coração','O coração é a forma do amor!','o'],crescent:['meia-lua','A meia-lua é fininha e curvada, como a lua no céu à noite.','a'],cube:['cubo','O cubo é uma forma 3D, como uma caixa. Tem 6 faces quadradas.','o'],sphere:['esfera','A esfera é uma forma 3D, redonda como uma bola por todos os lados.','a'],cone:['cone','O cone é uma forma 3D com uma ponta em cima e um círculo embaixo.','o'],cylinder:['cilindro','O cilindro é uma forma 3D como uma lata, com um círculo em cada ponta.','o'],pyramid:['pirâmide','A pirâmide é uma forma 3D. Os lados são triângulos que se encontram numa ponta.','a']};
+const SHE={};SH.forEach(s=>{const p=SHP[s[0]];SHE[s[0]]=p[0];s[0]=p[0];s[3]=p[1];s[5]=p[2]});for(const k of Object.keys(SHX)){SHX[SHE[k]]=SHX[k].map(x=>SHE[x]);delete SHX[k]}
+
+// ================= colors =================
+const blob=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 C70 6 92 22 90 46 C96 70 74 94 50 90 C26 94 6 74 10 50 C6 26 28 10 50 8Z" fill="${c}" stroke="rgba(0,0,0,.28)" stroke-width="3"/><ellipse cx="34" cy="30" rx="10" ry="6" fill="#fff" opacity=".35"/></svg>`;
+const CO=[
+['vermelho','#e63946',[['🍓','morango','o'],['🚒','caminhão de bombeiros','o'],['🍎','maçã','a']]],
+['laranja','#ff8c1a',[['🍊','laranja','a'],['🥕','cenoura','a'],['🎃','abóbora','a']]],
+['amarelo','#ffd60a',[['🍌','banana','a'],['🌻','girassol','o'],['🐥','pintinho','o']]],
+['verde','#2fa84f',[['🐸','sapo','o'],['🥦','brócolis','o'],['🍀','trevo','o']]],
+['azul','#1e6fe8',[['🐳','baleia','a'],['💧','gota de água','a'],['🫐','mirtilo','o']]],
+['roxo','#8e44ad',[['🍇','uva','a'],['🍆','berinjela','a'],['🔮','bola de cristal','a']]],
+['rosa','#ff7eb6',[['🌸','flor','a'],['🐷','porquinho','o'],['🦩','flamingo','o']]],
+['marrom','#8b5a2b',[['🐻','urso','o'],['🍫','chocolate','o'],['🪵','madeira','a']]],
+['preto','#222222',[['🎱','bola de bilhar','a'],['🎩','cartola','a'],['🕷️','aranha','a']]],
+['branco','#ffffff',[['☁️','nuvem','a'],['⛄','boneco de neve','o'],['🥛','leite','o']]],
+['cinza','#9aa0a6',[['🐘','elefante','o'],['🐭','ratinho','o'],['🪨','pedra','a']]]
+];
+const fem=(c,a)=>a==='a'?c.replace(/o$/,'a'):c;
+const CI=Object.fromEntries(CO.map((c,i)=>[c[0],i]));
+const MIX=[['vermelho','amarelo','laranja'],['azul','amarelo','verde'],['vermelho','azul','roxo'],['vermelho','branco','rosa'],['preto','branco','cinza']];
+
+// ================= where is it? =================
+const PG='<rect width="160" height="120" fill="#bfe6ff"/><rect y="100" width="160" height="20" fill="#7cc95b"/>';
+const legs=x=>`<rect x="${x+3}" y="78" width="5" height="22" fill="#7a4a1c"/><rect x="${x+32}" y="78" width="5" height="22" fill="#7a4a1c"/>`;
+const box=(x=60,op=1)=>legs(x)+`<rect x="${x}" y="50" width="40" height="30" rx="3" fill="#c8843c" fill-opacity="${op}" stroke="#7a4a1c" stroke-width="2"/><path d="M${x+4} 60 h32 M${x+4} 70 h32" stroke="#7a4a1c" stroke-width="1.5" opacity="${op<1?.4:.5}"/>`;
+const ball=(x,y,r=9)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ff3b5c" stroke="#a3122f" stroke-width="1.5"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.28}" fill="#fff" opacity=".8"/>`;
+const blk=x=>`<rect x="${x}" y="68" width="34" height="32" rx="3" fill="#c8843c" stroke="#7a4a1c" stroke-width="2"/>`;
+const POS=[
+['up','Up','Up! The ball goes up.','the ball goes <b>up</b>','the ball goes up',PG+ball(80,64)+'<path d="M80 10 l-13 15 h8 v18 h10 v-18 h8z" fill="#4361ee"/><path d="M73 78 v10 M80 78 v14 M87 78 v10" stroke="#4361ee" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>',['above']],
+['down','Down','Down! The ball goes down.','the ball goes <b>down</b>','the ball goes down',PG+ball(80,30)+'<path d="M80 96 l-13 -15 h8 v-18 h10 v18 h8z" fill="#4361ee"/><path d="M73 6 v10 M80 4 v14 M87 6 v10" stroke="#4361ee" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>',['under']],
+['left','Left','The ball is on the left side of the box.','the ball is on the <b>left</b>','the ball is on the left',PG+box()+ball(18,91)+'<path d="M40 30 h-22 l8 -7 M18 30 l8 7" stroke="#4361ee" stroke-width="3" fill="none" stroke-linecap="round"/>',['outside','near','between']],
+['right','Right','The ball is on the right side of the box.','the ball is on the <b>right</b>','the ball is on the right',PG+box()+ball(142,91)+'<path d="M120 30 h22 l-8 -7 M142 30 l-8 7" stroke="#4361ee" stroke-width="3" fill="none" stroke-linecap="round"/>',['outside','near','far','between']],
+['above','Above / Over','The ball is above the box. It is over the box!','the ball is <b>above</b> the box','the ball is above the box',PG+box()+ball(80,18),['up','ontop','behind']],
+['ontop','On top','The ball is on top of the box.','the ball is <b>on top</b> of the box','the ball is on top of the box',PG+box()+ball(80,41),['above','behind']],
+['under','Under / Below','The ball is under the box. It is below the box!','the ball is <b>under</b> the box','the ball is under the box',PG+box()+ball(80,91),['down']],
+['inside','Inside / In','The ball is inside the box. It is in the box!','the ball is <b>inside</b> the box','the ball is inside the box',PG+legs(60)+'<rect x="60" y="50" width="40" height="30" rx="3" fill="#8f5a24"/>'+ball(80,66)+'<rect x="60" y="50" width="40" height="30" rx="3" fill="#e0a868" fill-opacity=".35" stroke="#7a4a1c" stroke-width="2"/>',[]],
+['outside','Outside / Out','The ball is outside the box. It is out of the box!','the ball is <b>outside</b> the box','the ball is outside the box',PG+box()+ball(128,91),null,['inside']],
+['near','Near','The ball is near the box. Very close!','the ball is <b>near</b> the box','the ball is near the box',PG+box()+ball(112,91),null,['far']],
+['far','Far','The ball is far from the box. Far, far away!','the ball is <b>far</b> from the box','the ball is far from the box',PG+'<path d="M95 100 Q130 84 170 100Z" fill="#6bb84e"/><path d="M104 98 Q125 92 150 89" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>'+box()+ball(152,88,3.5),['outside','right','left']],
+['infront','In front of','The ball is in front of the box.','the ball is <b>in front</b> of the box','the ball is in front of the box',PG+box()+ball(80,72,12),['inside','near']],
+['behind','Behind','The ball is behind the box. Peekaboo!','the ball is <b>behind</b> the box','the ball is behind the box',PG+ball(80,44,11)+box(),['ontop','above']],
+['between','Between','The ball is between the two boxes.','the ball is <b>between</b> the boxes','the ball is between the boxes',PG+blk(16)+blk(110)+ball(80,91),['left','right','outside']]
+];
+const POSP={up:['Para cima','Para cima! A bola sobe.','a bola vai <b>para cima</b>','a bola vai para cima'],down:['Para baixo','Para baixo! A bola desce.','a bola vai <b>para baixo</b>','a bola vai para baixo'],left:['Esquerda','A bola está do lado esquerdo da caixa.','a bola está na <b>esquerda</b>','a bola está na esquerda'],right:['Direita','A bola está do lado direito da caixa.','a bola está na <b>direita</b>','a bola está na direita'],above:['Acima / Por cima','A bola está acima da caixa. Por cima da caixa!','a bola está <b>acima</b> da caixa','a bola está acima da caixa'],ontop:['Em cima','A bola está em cima da caixa.','a bola está <b>em cima</b> da caixa','a bola está em cima da caixa'],under:['Embaixo / Abaixo','A bola está embaixo da caixa. Abaixo da caixa!','a bola está <b>embaixo</b> da caixa','a bola está embaixo da caixa'],inside:['Dentro','A bola está dentro da caixa.','a bola está <b>dentro</b> da caixa','a bola está dentro da caixa'],outside:['Fora','A bola está fora da caixa.','a bola está <b>fora</b> da caixa','a bola está fora da caixa'],near:['Perto','A bola está perto da caixa. Pertinho!','a bola está <b>perto</b> da caixa','a bola está perto da caixa'],far:['Longe','A bola está longe da caixa. Bem longe!','a bola está <b>longe</b> da caixa','a bola está longe da caixa'],infront:['Na frente','A bola está na frente da caixa.','a bola está <b>na frente</b> da caixa','a bola está na frente da caixa'],behind:['Atrás','A bola está atrás da caixa. Achou!','a bola está <b>atrás</b> da caixa','a bola está atrás da caixa'],between:['Entre','A bola está entre as duas caixas.','a bola está <b>entre</b> as caixas','a bola está entre as caixas']};
+POS.forEach(p=>{const t=POSP[p[0]];p[1]=t[0];p[2]=t[1];p[3]=t[2];p[4]=t[3]});
+
+const BR={"AC":["M3.8,125.1 14.9,130.2 37.0,135.4 73.1,153.4 65.6,157.7 62.7,161.1 59.4,160.7 54.6,165.1 46.1,163.3 34.6,164.0 34.6,152.2 35.8,148.3 28.9,153.7 19.5,154.0 19.8,152.0 17.8,148.9 9.5,148.1 12.2,143.9 8.9,138.7 6.4,137.5 4.1,133.1 5.0,131.8 2.1,129.5 2.3,127.5 4.8,127.1Z",36.2,147.0,"Acre"],"AL":["M374.1,142.3 377.2,143.1 375.2,146.6 366.4,156.7 365.2,159.0 364.6,158.1 363.5,158.2 363.0,156.6 362.0,156.6 360.2,155.4 359.4,153.8 351.7,150.4 347.7,148.2 347.4,147.3 348.8,145.7 349.9,145.5 352.0,142.6 352.6,143.9 354.6,143.7 357.1,146.4 358.3,146.4 359.8,147.8 360.6,146.7 363.2,147.4 364.8,146.1 366.8,145.7 366.4,145.0 367.8,144.3 368.4,143.1 371.0,142.5 371.4,143.2Z",362.9,149.2,"Alagoas"],"AM":["M65.6,31.5 68.6,36.7 68.7,42.3 70.9,41.7 76.1,46.4 83.2,43.9 83.6,47.5 85.7,44.7 87.1,44.8 87.9,42.4 90.7,40.9 91.3,41.7 94.7,38.7 95.3,40.4 98.6,34.2 106.8,32.3 111.0,34.6 110.1,38.1 113.5,44.2 112.7,48.9 116.0,57.3 115.0,60.5 112.9,61.6 118.8,68.0 122.9,69.8 121.5,67.9 121.9,63.4 125.4,59.0 128.3,59.6 130.7,62.9 134.2,61.2 133.3,59.1 136.8,51.4 147.8,51.4 148.1,57.4 153.4,65.4 154.9,66.3 156.3,65.1 156.9,68.0 164.6,71.2 168.7,74.2 169.2,76.1 174.9,74.3 171.3,78.2 153.9,118.7 151.9,121.0 155.2,127.6 152.8,132.4 153.7,135.3 152.7,141.8 121.9,142.0 120.6,140.9 118.0,142.8 109.7,133.9 102.2,133.7 100.7,137.2 99.1,137.3 99.3,139.8 97.3,141.2 97.1,143.6 90.4,143.9 87.9,148.3 86.5,146.6 81.2,149.9 79.5,148.1 75.3,148.1 74.4,150.3 71.4,152.1 37.0,135.4 14.9,130.2 3.8,125.1 5.4,121.6 10.3,119.0 9.3,114.3 12.0,110.5 13.4,105.1 22.4,99.2 31.5,97.9 34.3,95.3 37.4,95.5 38.6,97.7 40.9,97.0 46.4,65.3 44.3,59.1 40.0,55.9 40.2,48.4 45.6,46.6 46.8,47.9 49.1,47.5 47.7,43.4 42.1,43.1 42.1,36.8 58.4,36.7 57.9,34.4 60.5,35.7Z",91.7,95.7,"Amazonas"],"AP":["M222.3,13.9 227.0,32.6 229.4,32.0 231.5,36.0 234.5,37.0 234.8,42.1 232.9,47.0 229.8,47.8 227.3,52.1 222.0,55.2 217.5,61.8 217.3,64.7 213.8,66.4 210.3,64.5 209.4,59.9 205.4,55.4 203.1,50.2 203.8,47.2 200.8,44.7 200.7,41.6 194.3,39.1 192.1,36.6 187.9,36.2 186.7,29.7 188.5,29.5 190.9,31.9 195.4,31.7 197.4,30.2 205.3,32.3 209.1,28.8 211.2,22.3 217.9,13.6 218.8,9.8Z",214.7,39.6,"Amapá"],"BA":["M337.2,139.6 343.2,143.7 344.3,142.2 345.0,144.0 346.8,144.2 352.2,157.3 351.0,158.3 351.5,160.9 347.6,161.1 347.5,163.2 351.5,169.1 356.0,168.4 349.2,180.3 340.3,186.8 341.1,190.4 339.4,201.1 341.4,212.6 338.0,225.7 338.7,230.9 333.5,237.5 328.2,233.8 328.2,231.3 324.3,228.1 325.6,222.8 327.6,223.0 327.7,219.7 331.7,215.1 328.1,212.0 322.5,210.5 317.5,211.4 317.2,209.0 313.0,205.0 310.1,205.9 299.7,200.5 296.2,202.1 292.8,200.5 293.8,197.4 289.6,196.3 271.7,206.6 272.2,198.2 273.3,197.5 269.8,195.0 270.0,188.3 272.0,186.8 269.3,187.0 269.3,185.0 271.3,183.2 269.5,183.5 270.9,178.8 269.0,177.4 268.6,174.4 270.7,173.0 268.8,172.7 269.4,170.3 271.6,170.4 267.8,169.2 266.4,166.9 270.4,160.5 274.1,158.4 276.2,155.1 279.7,162.2 282.7,163.3 286.1,160.3 290.4,160.4 295.0,154.0 293.2,149.5 296.7,146.6 298.7,148.2 301.6,148.1 303.6,150.2 308.7,146.9 312.6,146.4 317.0,141.1 319.6,141.0 323.9,145.6 322.8,148.5 324.3,148.8 327.1,147.5 327.9,144.6 330.8,144.5 333.3,140.6Z",313.7,178.9,"Bahia"],"CE":["M330.2,82.4 345.1,91.1 356.9,102.3 353.1,103.3 348.1,113.5 344.1,116.8 342.3,123.9 344.5,126.9 340.3,132.4 333.6,127.1 325.1,127.9 326.8,122.0 323.3,120.5 321.6,114.4 321.4,105.8 318.3,102.7 319.8,95.7 318.2,94.4 318.4,91.1 316.6,87.7 318.2,84.9 317.6,83.2Z",334.2,104.8,"Ceará"],"ES":["M324.1,261.9 321.1,267.0 319.8,266.2 318.0,266.4 313.8,265.2 313.8,262.7 312.2,261.6 313.0,258.8 312.4,257.7 313.4,256.1 317.0,255.9 317.7,253.5 318.9,252.9 319.1,250.7 320.3,249.7 320.2,248.9 321.2,248.7 321.6,247.1 321.2,245.4 320.1,244.5 320.5,243.7 318.4,242.5 318.4,242.0 321.5,242.1 321.2,240.9 320.2,240.3 320.5,238.6 318.9,238.4 319.2,237.1 320.1,235.7 321.7,235.1 322.9,235.6 321.6,233.9 321.8,233.7 323.5,234.2 325.3,232.9 328.2,233.8 333.6,237.3 332.8,242.4 333.4,247.1 332.2,250.5 330.5,251.4 329.0,253.5 328.4,256.2 327.5,256.9 326.3,260.4 324.3,262.4Z",323.9,249.8,"Espírito Santo"],"GO":["M232.2,178.1 230.9,182.4 239.8,186.7 242.3,181.9 243.7,183.6 244.9,182.1 247.3,184.6 247.4,187.2 248.2,185.3 248.8,186.9 251.4,185.5 251.5,187.1 254.8,187.1 256.2,188.7 256.6,185.0 258.6,186.9 265.1,183.7 268.0,183.7 268.4,182.2 268.9,183.9 271.3,183.2 269.3,185.0 269.7,187.5 272.0,186.8 270.0,188.3 269.8,195.0 273.3,197.5 271.5,203.4 267.5,201.0 267.5,204.5 263.5,204.6 264.6,212.9 259.7,214.4 258.7,209.0 251.2,209.0 250.4,214.5 259.8,214.6 258.3,219.0 261.5,223.8 257.5,228.5 260.2,230.1 259.1,232.3 260.0,234.6 253.5,239.0 250.5,237.3 244.0,237.1 239.8,240.4 238.2,238.9 230.8,241.0 225.9,246.9 225.6,249.0 210.1,240.9 205.6,240.4 207.1,237.5 203.8,237.1 202.4,229.3 204.7,222.6 208.4,219.3 207.9,217.0 212.0,212.9 215.6,212.2 218.9,204.7 223.3,203.2 225.7,194.9 225.3,191.3 227.9,187.1 229.1,181.1Z",237.4,214.4,"Goiás"],"MA":["M262.4,143.9 264.6,138.0 267.1,137.2 267.9,134.7 266.6,133.0 262.3,134.5 257.0,128.4 257.9,126.9 255.5,126.0 257.6,123.8 259.1,116.7 257.9,109.3 254.2,106.6 249.6,105.7 245.8,107.5 256.8,99.6 261.9,92.6 266.8,82.4 266.0,80.9 268.4,79.3 268.2,76.4 269.7,75.5 270.4,72.3 269.3,71.7 270.9,70.8 270.9,66.2 272.7,64.5 272.9,66.4 273.9,64.5 273.3,65.8 273.7,66.8 275.5,65.4 275.1,68.0 278.1,66.9 277.3,68.3 277.3,69.3 277.8,69.4 279.0,67.2 278.6,71.4 281.1,67.6 281.3,69.2 283.8,68.2 283.0,70.1 285.5,70.2 283.9,72.1 286.0,71.4 288.6,79.0 291.5,78.0 291.9,79.7 295.4,76.2 296.6,77.7 299.6,77.7 306.4,81.1 312.7,81.2 311.6,85.9 309.1,88.4 306.2,88.5 301.5,96.3 303.3,105.8 300.4,110.3 300.6,114.5 303.0,117.4 302.1,120.7 297.3,122.4 294.5,121.0 291.4,121.6 285.1,127.9 277.6,130.7 272.5,143.3 274.5,148.8 272.9,156.6 268.8,155.7 266.1,151.3 267.0,148.8 265.0,148.1Z",279.5,112.4,"Maranhão"],"MG":["M289.7,196.4 293.8,197.4 292.8,200.5 296.2,202.1 299.7,200.5 310.1,205.9 313.0,205.0 317.2,209.0 317.5,211.4 323.5,210.7 331.2,214.0 331.2,216.8 327.7,219.7 327.6,223.0 325.6,222.8 324.3,228.1 328.7,232.5 328.2,233.8 321.8,233.7 322.9,235.6 320.1,235.7 319.2,237.1 321.5,242.1 318.4,242.5 320.5,243.7 321.2,248.6 317.0,255.9 313.4,256.1 312.5,257.3 312.9,260.4 311.3,263.4 309.6,263.7 307.5,270.2 308.4,271.1 300.7,274.9 294.0,274.6 278.2,280.5 275.1,279.8 274.4,282.6 269.1,283.0 267.8,281.0 268.5,279.4 265.4,277.1 267.5,268.7 266.0,267.6 262.6,268.2 260.4,262.8 261.8,260.4 258.2,253.6 254.4,253.9 254.1,255.2 250.7,254.3 250.7,255.4 245.1,255.6 244.4,258.4 243.5,255.6 241.3,257.0 241.0,253.7 238.1,253.1 229.2,251.8 224.1,254.8 223.7,250.9 230.8,241.0 238.2,238.9 239.8,240.4 244.0,237.1 250.5,237.3 253.5,239.0 260.0,234.6 259.1,232.3 260.2,230.1 257.5,227.9 261.5,223.8 258.4,218.7 259.8,214.2 264.6,212.9 263.5,204.6 267.5,204.5 267.5,201.0 269.6,203.3 272.4,203.0 271.7,206.6Z",285.3,238.6,"Minas Gerais"],"MS":["M196.3,233.2 204.1,234.4 204.1,237.4 207.1,237.5 205.6,240.4 209.3,240.6 223.5,247.3 224.8,249.6 223.7,251.3 224.1,255.0 218.4,260.3 218.1,263.3 215.6,265.4 215.7,267.5 210.5,275.4 198.9,283.5 197.7,287.2 195.3,288.6 193.9,293.8 192.3,294.7 188.6,292.1 182.1,293.9 180.3,290.3 179.5,280.6 177.3,276.8 173.8,276.8 172.0,274.7 167.7,277.0 156.6,274.9 158.2,263.4 154.9,255.7 157.8,253.7 155.2,251.6 159.4,244.1 158.7,243.0 161.8,236.3 158.5,229.6 161.8,233.0 165.7,231.3 168.7,227.1 174.7,225.7 184.2,230.5 189.5,228.7 192.2,230.6 194.4,230.1 197.9,226.3 198.0,230.6 196.2,231.5Z",187.1,257.2,"Mato Grosso do Sul"],"MT":["M130.2,190.8 136.3,183.0 136.5,180.2 139.3,177.4 136.1,172.4 136.1,169.9 137.9,168.0 137.4,165.2 132.7,163.9 122.2,163.9 123.0,158.2 121.7,155.5 122.9,150.3 121.4,146.7 123.0,143.2 121.9,142.0 152.5,141.9 153.7,135.3 152.8,132.4 155.1,127.5 159.9,136.1 160.4,141.6 164.3,143.3 168.5,148.0 231.6,152.4 227.9,160.6 226.6,168.3 227.8,178.3 226.9,180.1 228.9,182.8 225.3,191.3 225.7,194.9 223.3,203.2 218.9,204.7 215.6,212.2 212.0,212.9 207.9,217.0 208.3,219.5 204.7,222.6 202.7,227.0 202.4,230.9 204.1,234.4 195.6,233.2 198.0,230.6 197.9,226.3 194.3,230.2 191.9,230.6 189.5,228.7 184.2,230.5 174.7,225.7 168.7,227.1 165.7,231.3 161.8,233.0 159.1,229.3 156.1,228.9 152.7,225.8 151.9,221.0 153.4,216.6 135.5,216.7 134.9,208.7 131.7,205.1 134.8,205.0 134.5,200.2 132.4,195.9 133.5,193.9Z",176.6,183.5,"Mato Grosso"],"PA":["M263.2,61.3 263.2,62.6 264.2,61.4 265.2,63.2 265.4,62.3 266.2,61.9 265.9,63.8 268.3,62.6 268.3,64.7 270.6,62.9 269.8,65.7 271.7,64.2 270.9,70.8 269.3,71.7 270.4,72.3 269.7,75.5 268.2,76.4 268.4,79.3 266.0,80.9 266.8,82.4 261.9,92.6 257.1,99.2 245.8,107.5 249.4,107.9 251.7,110.0 250.2,111.6 250.8,113.5 248.9,115.8 249.4,117.8 247.2,118.5 246.7,120.6 241.4,123.3 241.6,126.3 239.7,129.4 242.0,132.0 241.3,135.9 233.4,146.9 231.6,152.4 168.5,148.1 164.3,143.3 160.4,141.6 159.9,136.1 151.9,121.0 153.9,118.7 171.3,78.2 174.9,74.3 169.2,76.1 168.7,74.2 164.6,71.2 156.9,68.0 156.3,65.1 154.9,66.3 152.3,64.3 148.1,57.4 147.8,41.7 151.7,41.3 151.6,39.4 153.4,38.0 156.4,39.0 156.6,37.4 161.0,37.0 163.2,34.0 176.2,35.5 176.7,33.6 174.5,31.3 176.0,28.7 181.7,29.8 185.9,28.2 187.9,36.2 192.1,36.6 194.3,39.1 200.7,41.6 200.8,44.7 203.8,47.2 203.1,50.2 205.4,55.4 209.4,59.9 210.3,64.5 213.5,66.3 217.3,64.7 217.5,61.8 222.0,55.2 227.3,52.1 229.5,48.0 232.2,46.9 233.2,50.6 236.9,50.3 239.6,53.8 244.1,56.3 249.1,56.6 248.5,59.0 253.2,61.1 255.9,59.3 258.0,61.6 258.4,59.9 261.2,60.7 261.1,61.8 261.9,60.6 262.2,62.1Z",215.8,87.5,"Pará"],"PB":["M357.1,114.3 357.8,115.5 355.7,117.4 355.5,119.1 354.7,119.5 354.6,121.1 356.6,120.9 357.1,122.2 359.3,121.1 359.7,121.9 360.9,121.3 361.9,122.4 361.6,123.4 362.0,123.8 364.1,122.1 363.6,121.1 363.9,120.0 364.8,120.3 363.9,118.5 365.2,116.9 366.3,117.1 366.6,118.4 368.2,118.0 369.2,118.9 372.3,118.5 377.0,119.6 378.9,118.8 380.6,125.5 380.3,129.5 379.0,129.4 377.9,128.0 376.3,127.7 374.6,128.7 374.0,128.4 373.5,130.5 369.0,132.1 366.9,131.6 366.4,132.3 364.9,132.2 364.7,133.2 363.1,133.5 362.9,135.1 359.4,137.0 357.7,135.7 357.5,133.6 355.9,133.7 357.9,131.8 357.7,129.8 359.5,128.8 359.1,127.9 357.1,126.7 354.5,127.7 354.2,128.7 352.5,129.5 352.2,130.6 351.0,130.5 348.9,132.3 348.1,131.8 346.9,132.3 346.2,130.8 343.9,131.5 342.7,130.1 344.5,126.9 343.0,125.9 343.2,124.5 342.3,123.9 342.3,123.1 343.7,121.8 343.2,121.0 344.7,118.1 343.9,117.9 345.2,117.3 345.0,118.0 348.6,119.2 352.0,116.9 352.1,115.9Z",361.0,125.2,"Paraíba"],"PE":["M357.6,127.1 359.5,128.8 355.9,133.7 357.5,133.6 359.4,137.0 364.9,132.2 373.5,130.5 374.0,128.4 377.9,128.0 380.2,129.4 380.2,134.1 377.2,143.1 370.0,142.5 366.8,145.7 359.8,147.8 352.0,142.6 347.4,147.3 345.0,142.5 343.5,143.9 336.3,139.3 331.4,142.3 330.8,144.5 327.9,144.6 327.1,147.5 324.3,148.8 322.8,148.5 323.9,145.6 321.5,142.4 317.2,141.1 324.7,135.4 325.1,132.4 323.5,128.7 325.1,127.9 333.6,127.1 339.1,132.6 342.8,130.2 348.9,132.3 354.5,127.7Z",349.9,138.2,"Pernambuco"],"PI":["M312.5,81.7 318.2,84.0 316.6,87.7 318.4,91.1 318.2,94.4 319.8,95.7 318.3,102.7 321.4,105.8 321.6,114.4 323.3,120.5 326.8,122.0 325.1,127.9 323.5,128.7 325.1,132.4 324.7,135.4 317.0,141.1 312.6,146.4 308.7,146.9 303.6,150.2 301.6,148.1 298.7,148.2 296.7,146.6 293.2,149.5 295.0,154.0 290.5,160.3 286.1,160.3 282.7,163.3 279.7,162.2 276.5,155.2 272.8,156.2 274.5,148.8 272.5,143.3 277.3,131.5 278.8,129.8 285.1,127.9 291.2,121.7 294.5,121.0 297.3,122.4 302.1,120.7 303.0,117.4 300.6,114.5 300.4,110.3 303.3,105.8 301.5,96.3 306.2,88.5 309.1,88.4 312.7,84.2Z",301.6,127.8,"Piauí"],"PR":["M213.8,279.3 221.6,280.7 226.6,283.6 233.9,283.0 236.4,285.1 237.9,288.3 237.5,292.5 241.5,297.4 240.5,300.7 247.5,300.7 247.7,304.8 250.6,303.8 251.3,306.0 252.8,306.3 247.4,313.8 241.7,314.0 238.1,316.4 234.3,314.1 230.6,315.3 228.2,314.0 226.8,316.4 221.7,317.2 221.9,320.2 220.1,321.2 219.2,319.8 212.6,318.4 199.5,316.9 196.7,313.7 196.2,310.2 194.2,310.2 194.2,308.9 191.0,310.9 189.4,309.9 192.6,297.6 191.8,295.3 194.2,293.5 195.3,288.6 197.7,287.2 198.9,283.5 205.0,279.7 212.3,280.7Z",218.2,300.4,"Paraná"],"RJ":["M286.8,286.9 284.7,287.7 283.3,286.5 284.0,284.0 286.9,282.5 287.2,282.8 289.1,282.3 290.2,280.8 288.0,279.7 286.8,280.4 285.6,280.1 284.0,277.9 287.5,276.5 289.4,276.7 294.0,274.6 295.9,274.9 299.0,274.1 300.1,274.3 300.1,275.1 300.7,274.9 308.4,271.1 307.5,270.2 308.6,268.9 308.2,268.6 309.0,265.8 310.3,264.4 309.6,263.7 311.3,263.4 312.2,261.7 313.8,262.7 313.8,265.2 318.0,266.4 319.8,266.2 321.1,267.0 320.0,269.1 320.6,270.1 320.8,274.0 314.0,277.0 311.4,279.3 311.2,281.2 312.3,281.5 310.7,283.0 310.9,284.0 306.0,283.3 300.9,283.8 300.1,283.4 301.1,281.4 300.5,280.8 298.7,281.8 299.9,283.5 298.6,284.2 296.0,284.8 294.5,284.6 295.8,284.5 293.1,283.0 291.3,283.8 291.3,283.4 289.8,284.5 289.3,284.0 288.3,284.3 288.8,283.6 288.4,283.2 287.4,284.3 285.3,284.5 284.8,286.3 285.5,285.9 285.4,287.0 286.3,286.3 286.1,286.7Z",310.1,274.7,"Rio de Janeiro"],"RN":["M357.9,103.4 359.7,103.2 362.3,104.9 367.5,105.0 369.2,104.4 373.9,105.6 376.1,108.8 378.9,118.9 377.0,119.6 372.3,118.5 369.2,118.9 368.2,118.0 366.6,118.4 366.3,117.1 365.2,116.9 363.9,118.5 364.8,120.3 363.9,120.0 363.6,121.1 364.1,122.1 362.0,123.8 361.6,123.4 361.9,122.4 360.9,121.3 359.7,121.9 359.3,121.1 357.1,122.2 356.6,120.9 354.6,121.1 354.7,119.5 355.5,119.1 355.8,117.2 357.7,115.7 357.6,114.5 352.1,115.9 352.0,116.9 348.6,119.2 345.0,118.0 345.2,117.3 344.1,117.5 345.3,114.8 347.0,114.7 348.5,112.9 349.2,111.3 348.9,110.7 350.6,109.0 353.1,103.3 356.9,102.3Z",362.5,112.4,"Rio Grande do Norte"],"RO":["M81.4,151.3 71.4,152.1 74.4,150.3 75.3,148.1 79.5,148.1 81.2,149.9 86.5,146.6 87.9,148.3 90.4,143.9 97.1,143.5 97.1,141.4 99.3,139.8 99.1,137.3 100.7,137.2 102.2,133.7 109.5,133.8 112.8,137.8 114.3,137.9 116.6,142.0 118.8,142.7 120.6,140.9 123.0,143.2 121.4,146.7 122.9,150.3 121.7,155.5 123.0,158.2 122.2,163.9 137.3,165.1 137.9,168.0 136.1,169.9 136.1,172.4 139.3,177.4 136.5,180.2 133.4,188.5 130.3,190.9 127.4,188.9 119.4,189.5 116.2,185.1 110.3,184.1 106.7,180.1 105.3,180.8 100.6,178.3 95.7,179.0 91.7,174.9 88.6,173.9 85.4,166.5 86.4,163.9 84.7,158.8 86.1,156.2 85.3,151.0 83.5,152.4Z",109.7,163.1,"Rondônia"],"RR":["M138.5,18.2 137.3,27.1 138.2,30.4 139.8,31.2 139.6,35.4 144.4,40.1 147.9,41.4 147.8,51.4 136.8,51.4 133.3,59.1 134.2,61.1 132.0,62.7 129.9,62.6 126.7,59.0 123.4,60.3 121.4,67.0 122.8,69.8 118.8,68.0 112.9,61.6 115.0,60.5 116.0,57.3 112.7,48.9 113.3,43.1 110.1,38.1 111.0,34.6 104.7,32.0 104.3,29.6 98.0,29.0 98.6,26.3 96.3,22.9 96.7,18.4 90.6,11.4 93.1,13.0 96.9,12.7 98.9,15.3 101.6,14.9 101.6,13.8 103.4,15.6 104.0,14.2 106.2,14.5 108.6,17.9 110.7,17.1 110.6,13.7 112.5,13.8 113.6,12.2 118.5,13.0 122.1,11.5 124.4,8.6 127.5,8.8 131.5,4.7 130.2,1.8 135.1,1.3 137.3,4.1 135.6,8.9 140.3,10.3 139.8,12.2 141.8,14.6Z",123.7,33.4,"Roraima"],"RS":["M214.0,369.7 212.0,372.5 213.5,375.6 208.4,385.2 200.8,391.5 199.6,390.1 200.6,385.6 202.3,385.0 203.6,381.9 207.2,382.6 208.8,379.3 208.4,375.4 204.0,380.6 201.0,379.9 198.6,377.8 197.6,374.8 189.5,368.6 183.2,366.6 179.9,362.3 175.7,364.8 175.6,361.9 168.0,355.0 165.5,354.9 164.0,356.9 159.9,355.9 171.8,344.7 177.0,337.6 178.7,338.3 178.0,336.4 185.2,332.5 187.3,329.3 192.4,328.5 196.3,325.3 198.6,326.2 201.2,324.9 201.8,326.2 204.5,324.8 205.0,326.2 212.8,326.7 215.5,329.2 218.0,328.9 223.3,332.3 227.7,337.9 236.0,338.6 236.7,340.2 234.4,341.3 234.2,344.9 232.2,346.5 236.5,347.3 226.3,365.1 213.7,375.6 213.5,372.4 215.9,372.7 221.8,368.6 222.5,364.7 227.0,361.5 226.8,357.5 228.2,358.8 228.0,355.9 224.8,358.4 221.2,354.0 221.3,357.0 222.1,357.0 223.2,357.8 221.6,358.7 221.2,361.5 220.4,360.5 219.8,364.9 215.2,367.1 214.1,370.9Z",201.8,351.0,"Rio Grande do Sul"],"SC":["M198.3,323.4 198.6,316.5 202.1,316.5 203.9,317.9 207.3,317.4 219.2,319.8 220.1,321.2 221.9,320.2 221.7,317.2 226.8,316.4 228.2,314.0 230.6,315.3 234.3,314.1 238.1,316.4 241.7,314.0 246.9,313.6 248.3,316.2 246.5,321.3 247.3,325.2 248.6,325.4 247.1,326.5 247.5,332.9 245.9,339.1 236.5,347.3 234.1,346.0 232.7,346.6 233.4,347.5 233.1,347.4 232.3,346.0 234.1,345.2 234.4,341.3 236.7,340.2 236.0,338.6 227.7,337.9 223.3,332.3 218.0,328.9 215.5,329.2 212.8,326.7 205.0,326.2 204.5,324.8 201.8,326.2 201.2,324.9 196.7,325.7Z",229.2,326.5,"Santa Catarina"],"SE":["M350.1,149.3 359.4,153.8 360.2,155.4 362.0,156.6 363.0,156.6 363.5,158.2 364.6,158.1 365.2,159.0 360.7,161.4 356.1,168.4 354.3,169.5 352.6,169.6 349.9,167.9 349.9,165.9 349.0,165.5 348.6,164.2 347.3,162.8 347.6,161.1 349.7,161.6 351.5,160.9 351.0,158.3 352.2,157.3 351.3,154.0 349.7,153.2 350.0,152.2 349.3,151.5 349.8,150.5 349.3,149.7Z",355.1,159.9,"Sergipe"],"SP":["M271.1,292.6 270.6,293.9 268.7,293.7 263.3,296.8 252.1,307.1 252.8,306.3 251.3,306.0 250.6,303.8 247.4,304.5 247.5,300.7 240.5,300.7 241.5,297.4 237.5,292.5 236.9,285.6 233.9,283.0 226.6,283.6 221.6,280.7 213.4,279.2 212.3,280.7 203.7,280.0 210.5,275.4 215.7,267.5 215.6,265.4 218.1,263.3 218.4,260.3 228.2,252.2 240.9,253.6 241.1,256.9 243.5,255.6 244.4,258.4 245.1,255.6 250.7,255.4 250.7,254.3 254.1,255.2 254.4,253.9 258.2,253.6 260.5,256.2 259.9,258.5 261.8,260.6 260.4,262.8 262.6,268.2 266.0,267.6 267.5,268.7 265.4,277.1 268.5,279.4 268.9,283.0 274.4,282.6 275.1,279.8 278.2,280.5 283.9,278.0 285.6,280.1 290.1,280.7 289.1,282.3 284.1,283.8 283.1,286.2 284.7,287.7 282.9,287.3 278.1,290.2 278.1,292.2Z",246.0,276.7,"São Paulo"],"TO":["M264.6,138.0 262.1,144.6 263.5,144.7 265.0,148.1 267.0,148.8 266.1,151.3 268.8,155.7 274.4,156.7 275.3,155.7 266.4,166.9 267.8,169.2 271.6,170.2 269.4,170.3 268.8,172.7 270.7,173.0 268.6,174.4 269.0,177.4 270.9,178.8 269.5,183.5 271.2,183.3 268.9,183.9 268.4,182.2 268.0,183.7 265.1,183.7 258.6,186.9 256.6,185.0 256.2,188.7 254.8,187.1 251.5,187.1 251.4,185.5 248.8,186.9 248.2,185.3 247.4,187.2 247.3,184.6 244.8,182.0 243.7,183.6 242.3,181.9 241.1,182.8 239.8,186.7 230.9,182.4 232.4,178.0 228.8,182.6 227.7,182.2 226.6,168.5 227.9,160.6 233.4,146.9 240.7,137.8 242.0,132.0 239.7,129.4 241.6,126.3 241.4,123.3 249.4,117.8 250.2,111.6 251.8,110.2 249.4,107.9 245.9,107.7 248.1,105.9 253.7,106.4 257.9,109.3 259.1,116.7 257.6,123.8 255.5,126.0 257.9,126.9 257.0,128.4 262.3,134.5 266.6,133.0 267.8,134.1 267.5,136.7Z",249.7,155.6,"Tocantins"],"DF":["M259.1,213.8 259.8,214.5 250.4,214.5 251.2,209.0 258.7,209.0 259.7,209.9Z",255.1,211.8,"Distrito Federal"]};
+const RG=[['S','South','Sul','#4361ee',['PR','SC','RS'],'Três estados'],['CO','Center-West','Centro-Oeste','#e0a100',['MS','MT','GO','DF'],'Três estados e o Distrito Federal'],['SE','Southeast','Sudeste','#e63946',['SP','RJ','MG','ES'],'Quatro estados'],['NE','Northeast','Nordeste','#ff8c1a',['BA','SE','AL','PE','PB','RN','CE','PI','MA'],'Nove estados'],['N','North','Norte','#2fa84f',['TO','PA','AP','RR','AM','AC','RO'],'Sete estados']];
+const RG_OF={};RG.forEach(r=>r[4].forEach(s=>RG_OF[s]=r));
+const SMALL=['DF','SE','AL','PB','RN','RJ','ES','PE'];
+const ptList=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+const brMap=({full=[],soft=[],ring,labels=[]})=>`<svg viewBox="0 0 385 395" aria-hidden="true">${Object.entries(BR).map(([k,v])=>{const r=RG_OF[k],f=full.includes(k)||soft.includes(k)?r[3]:'#dcdcdc',o=soft.includes(k)&&!full.includes(k)?.4:1;return`<path d="${v[0]}" fill="${f}" fill-opacity="${o}" stroke="#fff" stroke-width="1.2"/>`}).join('')}${ring&&SMALL.includes(ring)?`<circle cx="${BR[ring][1]}" cy="${BR[ring][2]}" r="17" fill="none" stroke="#2b2340" stroke-width="3.5"/>`:''}${labels.map(k=>`<text x="${BR[k][1]}" y="${BR[k][2]+3}" font-size="${SMALL.includes(k)?8:11}" font-weight="700" text-anchor="middle" fill="#fff" stroke="#2b2340" stroke-width="2.5" paint-order="stroke">${k}</text>`).join('')}</svg>`;
+const SART={AC:'o ',AP:'o ',AM:'o ',BA:'a ',CE:'o ',DF:'o ',ES:'o ',MA:'o ',MT:'o ',MS:'o ',PA:'o ',PB:'a ',PR:'o ',PI:'o ',RJ:'o ',RN:'o ',RS:'o ',TO:'o '};
+const BRI=[];RG.forEach(r=>{BRI.push({vis:brMap({full:r[4],labels:r[4]}),lbl:`Região <span style="color:${r[3]}">${r[2]}</span>`,th:`<b style="color:${r[3]};font-size:16px">${r[2]}</b>`,say:`Região ${r[2]}! ${r[5]}: ${ptList(r[4].map(s=>BR[s][3]))}.`});r[4].forEach(s=>BRI.push({st:s,vis:brMap({full:[s],soft:r[4],ring:s,labels:[s]}),lbl:`${BR[s][3]} <span style="opacity:.6">${s}</span><div style="font-size:22px;color:${r[3]}">Região ${r[2]}</div>`,th:s,say:`${BR[s][3]}! Fica na região ${r[2]}.`}))});
+// ================= worlds =================
+const TA=['cachorro','gato','vaca','cavalo','porco','galinha','pato','ovelha','leão','sapo','macaco','abelha'].map(a=>AN.find(x=>x[0]===a));
+const TC=[['🦆','pato','patos',0],['🍎','maçã','maçãs',1],['🐟','peixe','peixes',0],['⭐','estrela','estrelas',1],['🐞','joaninha','joaninhas',1],['🧸','ursinho','ursinhos',0]];
+const W={
+emi:{name:'Mundo da Emily',sub:'Treine o cérebro',col:'#141833',ic:'🧠',emi:1},
+ann:{name:'Mundo da Anne',sub:'Letras, números, animais e mais',col:'#ffb703',ic:'🌈',fresh:1,ann:1},
+tod:{name:'Mundo da Sophie',sub:'Para os pequenos',col:'#ff6fae',ic:'🧸',tod:1},
+dan:{name:'Mundo do Daniel',sub:'Teologia, filosofia, negócios, neuro',col:'#0b3d2e',ic:'🎓',fresh:1,dan:1},
+abc:{name:'Letras',sub:'De A a Z',col:'#ff5a5f',ic:'🔤',items:LW.map(([w,e],i)=>{const L=String.fromCharCode(65+i),n=LN[i];return{vis:`<div class="let">${L}<small>${L.toLowerCase()}</small></div>`,lbl:`${e} ${w}`,th:L,say:`${n}. ${n} de ${w}.`,ask:`Ache a letra <b>${L}</b>!`,askS:`Ache a letra ${n}!`,yes:`Isso! É a letra ${n}!`,opt:L}})},
+num:{name:'Números',sub:'De 0 a 50',col:'#4361ee',ic:'🔢',items:Array.from({length:51},(_,n)=>({vis:`<div class="num">${n}</div>`+blocks(n),lbl:nw(n),th:n,say:n>0&&n<=10?`${nw(n)}! `+ones.slice(1,n+1).join(', ')+'.':nw(n)+'!',ask:`Ache o número <b>${n}</b>!`,askS:`Ache o número ${nw(n)}!`,yes:`Isso! É o ${nw(n)}!`,opt:n}))},
+ani:{name:'Animais',sub:'35 amigos',col:'#2fa84f',ic:'🦁',items:AN.map(([a,e,l,r])=>({vis:`<div class="emo">${e}</div>`,lbl:cap(a),th:e,say:`${cap(a)}! ${l}`,ask:`Onde está ${r} <b>${a}</b>?`,askS:`Onde está ${r} ${a}?`,yes:`Isso! É ${r} ${a}!`,opt:e}))},
+wat:{name:'Água',sub:'10 lugares com água',col:'#0aa5c9',ic:'🌊',n:3,items:WA.map(([a,f,b,r])=>({vis:sv(b),lbl:cap(a),th:sv(b),say:`${cap(a)}! ${f}`,ask:`Qual é ${r} <b>${a}</b>?`,askS:`Qual é ${r} ${a}?`,yes:`Isso! É ${r} ${a}!`,opt:sv(b)}))},
+shp:{name:'Formas',sub:'Planas e 3D',col:'#ff8c1a',ic:'🔷',items:SH.map(([a,s,e,f,b])=>({vis:shv(b)+`<div class="ex">${e}</div>`,lbl:cap(a),th:shv(b),say:`${cap(a)}! ${f}`}))},
+col:{name:'Cores',sub:'E mistura de cores',col:'#8e44ad',ic:'🎨',items:[...CO.map(([a,h,ex])=>({vis:`<div style="width:55%;max-width:220px">${blob(h)}</div><div class="ex">${ex.map(x=>x[0]).join(' ')}</div>`,lbl:cap(a),th:`<div style="width:52px">${blob(h)}</div>`,say:`${cap(a)}! Como ${ex[0][2]} ${ex[0][1]}, ${ex[1][2]} ${ex[1][1]} e ${ex[2][2]} ${ex[2][1]}.`})),...MIX.map(([a,b,c])=>({vis:`<div class="mix">${blob(CO[CI[a]][1])}+${blob(CO[CI[b]][1])}=${blob(CO[CI[c]][1])}</div>`,lbl:`${cap(a)} + ${b} = ${c}`,th:'🎨',say:`${cap(a)} e ${b} fazem ${c}!`}))]},
+pos:{name:'Onde está?',sub:'Embaixo, dentro, longe…',col:'#e0457b',ic:'📦',n:3,items:POS.map(([id,l,s,a,aS,b])=>({vis:sv(b),lbl:l,th:sv(b),say:s}))},
+bra:{name:'Brasil',sub:'Estados e regiões',col:'#009c3b',ic:'🇧🇷',n:3,items:BRI},
+maze:{name:'Labirinto',sub:'Ache a saída',col:'#2a9d8f',ic:'🧩',maze:1}
+};
+
+// ================= question makers =================
+const basic=k=>()=>{const w=W[k],n=w.n||4,t=rnd(w.items.length),it=w.items[t];return{ask:it.ask,askS:it.askS,yes:it.yes,opts:pickOthers(w.items.length,t,n).map(i=>({h:w.items[i].opt,ok:i===t}))}};
+const two=(list,ask,yes,h)=>()=>{const t=rnd(list.length),o=pickOthers(list.length,t,2);return{ask:ask(list[t],true),askS:ask(list[t]),yes:yes(list[t]),opts:o.map(i=>({h:h(list[i]),ok:i===t}))}};
+const GEN={
+tcol:two(['vermelho','azul','amarelo','verde'],(c,b)=>b?`Onde está o <b>${c}</b>?`:`Onde está o ${c}?`,c=>`Isso! ${cap(c)}!`,c=>blob(CO[CI[c]][1])),
+tshp:two(['círculo','quadrado','triângulo','estrela','coração'],(s,b)=>{const r=SH.find(x=>x[0]===s)[5];return b?`Onde está ${r} <b>${s}</b>?`:`Onde está ${r} ${s}?`},s=>`Isso! ${cap(SH.find(x=>x[0]===s)[5])} ${s}!`,s=>shv(SH.find(x=>x[0]===s)[4])),
+tani:two(TA,(a,b)=>b?`Onde está ${a[3]} <b>${a[0]}</b>?`:`Onde está ${a[3]} ${a[0]}?`,a=>`Isso! ${a[2]}`,a=>a[1]),
+bra:()=>{const ST=BRI.filter(x=>x.st).map(x=>x.st);if(Math.random()<.3){const t=rnd(5),r=RG[t];return{ask:`Ache a região <b>${r[2]}</b>`,askS:'Ache a região '+r[2]+'!',yes:'Isso! Região '+r[2]+'!',opts:pickOthers(5,t,3).map(i=>({h:brMap({full:RG[i][4]}),ok:i===t}))}}
+ const t=rnd(ST.length),s=ST[t],nm=(SART[s]||'')+BR[s][3];return{ask:`Onde fica <b>${nm}</b>?`,askS:`Onde fica ${nm}?`,yes:`Isso! ${BR[s][3]}!`,opts:pickOthers(ST.length,t,3).map(i=>({h:brMap({full:[ST[i]],ring:ST[i]}),ok:i===t}))}},
+abc:basic('abc'),ani:basic('ani'),wat:basic('wat'),
+num:()=>{if(Math.random()<.4){const t=1+rnd(10),f=FR[rnd(FR.length)],q=f[3]?'Quantas':'Quantos';return{ask:`${q} <b>${f[2]}</b>?`,askS:`${q} ${f[2]}? Conte!`,extra:Array.from({length:t},()=>`<span>${f[0]}</span>`).join(''),yes:`Isso! ${nwf(t,f[3])} ${t===1?f[1]:f[2]}!`,opts:pickOthers(10,t-1,4).map(i=>({h:i+1,ok:i===t-1}))}}
+ const t=rnd(51),set=[t];while(set.length<4){const c=Math.random()<.6?Math.max(0,Math.min(50,t+rnd(21)-10)):rnd(51);if(!set.includes(c))set.push(c)}const it=W.num.items[t];return{ask:it.ask,askS:it.askS,yes:it.yes,opts:shuf(set).map(i=>({h:i,ok:i===t}))}},
+shp:()=>{const r=Math.random();
+ if(r<.25){const sides=[3,5,6,8][rnd(4)],t=SH.findIndex(s=>s[1]===sides);return{ask:`Qual forma tem <b>${sides}</b> lados?`,askS:`Qual forma tem ${ones[sides]} lados?`,yes:`Isso! ${cap(SH[t][5])} ${SH[t][0]} tem ${ones[sides]} lados!`,opts:pickOthers(10,t,4,c=>SH[c][1]!==sides).map(i=>({h:shv(SH[i][4]),ok:i===t}))}}
+ if(r<.45){const t=[2,3,4,5,7,8,9][rnd(7)],s=SH[t];const nums=shuf([3,4,5,6,8].filter(x=>x!==s[1])).slice(0,3).concat(s[1]);return{ask:`Quantos lados tem ${s[5]} <b>${s[0]}</b>?`,askS:`Quantos lados tem ${s[5]} ${s[0]}? Conte!`,extra:shv(s[4]),yes:`Isso! ${cap(s[5])} ${s[0]} tem ${ones[s[1]]} lados!`,opts:shuf(nums).map(x=>({h:x,ok:x===s[1]}))}}
+ const t=rnd(SH.length),bad=SHX[SH[t][0]]||[];return{ask:`Ache ${SH[t][5]} <b>${SH[t][0]}</b>!`,askS:`Ache ${SH[t][5]} ${SH[t][0]}!`,yes:`Isso! É ${SH[t][5]} ${SH[t][0]}!`,opts:pickOthers(SH.length,t,4,c=>!bad.includes(SH[c][0])).map(i=>({h:shv(SH[i][4]),ok:i===t}))}},
+col:()=>{const r=Math.random(),sw=i=>blob(CO[i][1]);
+ if(r<.25){const m=MIX[rnd(MIX.length)],t=CI[m[2]];return{ask:`<b>${cap(m[0])}</b> e <b>${m[1]}</b> fazem…?`,askS:`Que cor ${m[0]} e ${m[1]} fazem?`,extra:`<div class="mix">${sw(CI[m[0]])}+${sw(CI[m[1]])}=<span style="font-size:60px">?</span></div>`,yes:`Isso! ${cap(m[0])} e ${m[1]} fazem ${m[2]}!`,opts:pickOthers(CO.length,t,4,c=>c!==CI[m[0]]&&c!==CI[m[1]]).map(i=>({h:sw(i),ok:i===t}))}}
+ const t=rnd(CO.length);
+ if(r<.6){const ex=CO[t][2][rnd(3)];return{ask:`De que cor é ${ex[2]} <b>${ex[1]}</b>?`,askS:`De que cor é ${ex[2]} ${ex[1]}?`,extra:`<span class="bigemo">${ex[0]}</span>`,yes:`Isso! ${cap(ex[2])} ${ex[1]} é ${fem(CO[t][0],ex[2])}!`,opts:pickOthers(CO.length,t,4).map(i=>({h:sw(i),ok:i===t}))}}
+ return{ask:`Ache o <b>${CO[t][0]}</b>!`,askS:`Ache a cor ${CO[t][0]}!`,yes:`Isso! É ${CO[t][0]}!`,opts:pickOthers(CO.length,t,4).map(i=>({h:sw(i),ok:i===t}))}},
+pos:()=>{const t=rnd(POS.length),p=POS[t],ids=POS.map(x=>x[0]);let o;
+ if(p[7]){o=shuf([t,...p[7].map(x=>ids.indexOf(x))])}else{const ex=p[6]||[];o=pickOthers(POS.length,t,3,c=>!ex.includes(ids[c])&&!(POS[c][7]))}
+ return{ask:`Toque onde ${p[3]}`,askS:`Toque na figura onde ${p[4]}.`,yes:`Isso! ${p[2]}`,opts:o.map(i=>({h:sv(POS[i][5]),ok:i===t}))}}
+};
+
+// ================= sound =================
+let AC;
+const tone=(f,t,d,type='sine',v=.18)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.05)}catch(e){}};
+const sfx={tap:()=>tone(660,0,.08,'triangle',.12),good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.25,'triangle')),bad:()=>{tone(300,0,.18,'square',.06);tone(220,.15,.25,'square',.06)},win:()=>[523,659,784,659,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.3,'triangle')),step:()=>tone(880,0,.06,'sine',.1),bump:()=>tone(140,0,.15,'square',.08)};
+let voice,U,warned=false;
+let ptVoice;const pickVoice=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>x.lang==='en-US'&&/female|samantha|google us/i.test(x.name))||v.find(x=>x.lang==='en-US')||v.find(x=>/^en/.test(x.lang));ptVoice=v.find(x=>/^pt.BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const tipEl=document.getElementById('tip'),tip=()=>{if(!warned){warned=true;tipEl.hidden=false}};
+const speak=t=>{try{if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){tip();return}const ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();ss.resume();if(!voice)pickVoice();let started=false;U=(Array.isArray(t)?t:[[t,'pt']]).map(([x,l])=>{const u=new SpeechSynthesisUtterance(x);const pt=l==='pt';u.lang=pt?'pt-BR':'en-US';const vv=pt?ptVoice:voice;if(vv)u.voice=vv;u.rate=.9;u.pitch=1.15;u.onstart=()=>{started=true;tipEl.hidden=true;warned=false};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')tip()};ss.speak(u);return u});setTimeout(()=>{if(!started&&!ss.speaking)tip()},2500)}catch(e){tip()}};
+
+// ================= state & views =================
+let S={stars:0,view:'home',w:null,i:0,lvl:0},Q=null,M=null;
+const app=document.getElementById('app'),starEl=document.getElementById('stars');
+const save=()=>{try{localStorage.setItem('lxpt-stars',S.stars);localStorage.setItem('lxpt-maze',S.lvl)}catch(e){}};
+const addStar=()=>{S.stars++;save();starEl.textContent='⭐ '+S.stars};
+const pop=(x,y,ch)=>{for(let k=0;k<6;k++){const p=document.createElement('div');p.className='pop';p.textContent=ch[k%ch.length];p.style.left=(x-20+(Math.random()*120-60))+'px';p.style.top=(y-20+(Math.random()*40-20))+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1300)}};
+
+const tile=([k,w])=>`<button class="world${w.fresh?' new':''}" data-a="world" data-w="${k}" style="background:${w.col}"><div class="ic">${w.ic}</div><div><b>${w.name}</b><span>${w.sub}</span></div></button>`;
+const backA=()=>`<button class="btn" data-a="world" data-w="ann" style="margin-bottom:12px;font-size:18px">← ${W.ann.name}</button>`;
+const anne=()=>{app.innerHTML=`<section class="wtop" style="background:${W.ann.col}"><div class="ic">🌈</div><h2>${W.ann.name}</h2></section><div class="worlds">${Object.entries(W).filter(([k,w])=>!(w.emi||w.tod||w.ann||w.dan)).map(([k,w])=>tile([k,{...w,fresh:0}])).join('')}</div>`};
+const home=()=>{app.innerHTML=`<section class="hero"><span class="fl" style="right:14px;top:12px">🦁</span><span class="fl" style="right:70px;bottom:10px;animation-delay:.6s">🐳</span><span class="fl" style="right:18px;bottom:52px;animation-delay:1.2s">🌈</span><h2>Vamos aprender<br>e brincar!</h2><p>Escolha um mundo. Toque nas coisas para ouvir.</p></section><div class="worlds">${Object.entries(W).filter(([k,w])=>w.emi||w.tod||w.ann||w.dan).map(tile).join('')}</div><p class="note">Ligue o som para ouvir todas as palavras.</p>`};
+const world=()=>{const w=W[S.w];app.innerHTML=backA()+`<section class="wtop" style="background:${w.col}"><div class="ic">${w.ic}</div><h2>${w.name}</h2></section><div class="modes"><button class="mode" data-a="learn"><i>📖</i>Aprender</button><button class="mode" data-a="play"><i>🎮</i>Jogar</button></div>`};
+const learn=()=>{const w=W[S.w],it=w.items[S.i];app.innerHTML=`<button class="card" data-a="say" aria-label="Ouvir de novo"><div class="vis">${it.vis}</div><div class="lbl">${it.lbl}</div></button><div class="nav"><button class="btn" data-a="prev" aria-label="Voltar">◀</button><button class="btn" data-a="say" aria-label="Ouvir">🔊</button><button class="btn" data-a="next" aria-label="Próximo">▶</button></div><div class="thumbs">${w.items.map((x,i)=>`<button class="th${i===S.i?' on':''}" data-a="jump" data-i="${i}">${x.th}</button>`).join('')}</div>`;speak(it.say)};
+const TT=[['tsound','🐮','Sons dos animais','#2fa84f'],['tpop','🎈','Estourar balões','#ff5a5f'],['tcount','🦆','Conte comigo','#4361ee'],['tcol','🎨','Cores','#8e44ad'],['tshp','⭐','Formas','#ff8c1a'],['tani','🐶','Ache o animal','#0aa5c9']];
+const tod=()=>{app.innerHTML=`<section class="wtop" style="background:${W.tod.col}"><div class="ic">🧸</div><h2>Mundo da Sophie</h2></section><div class="tiles">${TT.map(([k,e,n,c])=>`<button class="tile" data-a="tgo" data-g="${k}" style="background:${c}"><i>${e}</i>${n}</button>`).join('')}</div>`};
+const tsound=()=>{app.innerHTML=`<div class="ask"><p>Toque num animal!</p></div><div class="board">${TA.map((a,k)=>`<button class="big" data-a="tsay" data-k="${k}" aria-label="${a[0]}">${a[1]}</button>`).join('')}</div>`;speak('Toque num animal!')};
+let P,C;
+const HUES=[0,60,120,200,270,320];
+const balloon=k=>`<button class="big bal" data-a="pop" data-k="${k}" style="filter:hue-rotate(${HUES[rnd(6)]}deg);animation-delay:-${(Math.random()*2).toFixed(1)}s" aria-label="Balão">🎈</button>`;
+const tpop=()=>{P={n:0};app.innerHTML=`<div class="counter" id="pc">0</div><div class="board" id="pb">${Array.from({length:6},(_,k)=>balloon(k)).join('')}</div><div class="nav" id="pn"></div>`;speak('Estoure os balões!')};
+const tcount=()=>{const n=1+rnd(20),e=TC[rnd(TC.length)];C={n,e,c:0};app.innerHTML=`<div class="ask"><p>Toque em cada um e conte!</p><button class="btn" data-a="tcask" aria-label="Ouvir">🔊</button></div><div class="board${n>9?' many':''}">${Array.from({length:n},(_,k)=>`<button class="big" data-a="cnt" data-k="${k}">${e[0]}</button>`).join('')}</div><div class="nav" id="cn"></div>`;speak(`Vamos contar ${e[3]?'as':'os'} ${e[2]}! Toque em cada um.`)};
+const newQ=()=>{Q.cur=GEN[Q.g||S.w]();Q.cur.miss=false;drawQ()};
+const drawQ=()=>{const c=Q.cur;app.innerHTML=`<div class="dots">${Array.from({length:Q.total},(_,k)=>`<i class="${k<Q.n?'ok':k===Q.n?'now':''}"></i>`).join('')}</div><div class="ask"><p>${c.ask}</p><button class="btn" data-a="ask" aria-label="Ouvir a pergunta">🔊</button></div>${c.extra?`<div class="extra">${c.extra}</div>`:''}<div class="opts">${c.opts.map((o,k)=>`<button class="opt" data-a="pick" data-k="${k}">${o.h}</button>`).join('')}</div>`;speak(c.askS)};
+const done=()=>{sfx.win();app.innerHTML=`<div class="win"><div class="big">🏆</div><h2>Você conseguiu!</h2><p class="lbl" style="font-size:24px">Você ganhou ${Q.got} estrelas nesta rodada!</p><div class="nav"><button class="btn" data-a="${Q.g?'tgo':'play'}" data-g="${Q.g||''}" style="max-width:none">🔁 De novo</button><button class="btn" data-a="world" data-w="${S.w}" style="max-width:none">${W[S.w].ic} Voltar</button></div></div>`;speak(`Eba! Você conseguiu! Você ganhou ${Q.got} estrelas!`)};
+
+// ================= maze =================
+const SIZES=[4,5,6,7,8,9,10,11,12];
+const makeMaze=n=>{const c=Array.from({length:n*n},()=>({n:1,e:1,s:1,w:1,v:0})),st=[0];c[0].v=1;
+ while(st.length){const i=st[st.length-1],x=i%n,y=Math.floor(i/n),nb=[];if(y>0&&!c[i-n].v)nb.push([i-n,'n','s']);if(x<n-1&&!c[i+1].v)nb.push([i+1,'e','w']);if(y<n-1&&!c[i+n].v)nb.push([i+n,'s','n']);if(x>0&&!c[i-1].v)nb.push([i-1,'w','e']);
+  if(!nb.length){st.pop();continue}const [j,a,b]=nb[rnd(nb.length)];c[i][a]=0;c[j][b]=0;c[j].v=1;st.push(j)}return c};
+const GOALS=[['🥕','a cenoura'],['🍓','o morango'],['🏠','a casinha'],['🧀','o queijo'],['🎁','o presente']];
+const startMaze=()=>{const n=SIZES[Math.min(S.lvl,SIZES.length-1)];M={n,c:makeMaze(n),p:0,trail:[0],won:false,g:GOALS[S.lvl%GOALS.length],hero:['🐰','🐭','🐢','🐥','🐶'][S.lvl%5]};drawMaze();speak(`Ajude ${{'🐰':'o coelhinho','🐭':'o ratinho','🐢':'a tartaruga','🐥':'o pintinho','🐶':'o cachorrinho'}[M.hero]} a achar ${M.g[1]}! Use cima, baixo, esquerda e direita.`)};
+const mazeSvg=()=>{const {n,c}=M,s=10;let d='';c.forEach((k,i)=>{const x=(i%n)*s,y=Math.floor(i/n)*s;if(k.n)d+=`M${x} ${y}h${s}`;if(k.w)d+=`M${x} ${y}v${s}`;if(i%n===n-1&&k.e)d+=`M${x+s} ${y}v${s}`;if(Math.floor(i/n)===n-1&&k.s)d+=`M${x} ${y+s}h${s}`});
+ const ctr=i=>[(i%n)*s+5,Math.floor(i/n)*s+5],[px,py]=ctr(M.p),[gx,gy]=ctr(n*n-1);
+ return`<svg viewBox="-2 -2 ${n*s+4} ${n*s+4}" aria-label="Labirinto"><rect x="-2" y="-2" width="${n*s+4}" height="${n*s+4}" rx="3" fill="#e9fbf6"/>${M.trail.map(i=>{const[x,y]=ctr(i);return`<circle cx="${x}" cy="${y}" r="1.3" fill="#ffb703"/>`}).join('')}<path d="${d}" stroke="#264653" stroke-width="1.4" stroke-linecap="round" fill="none"/><text x="${gx}" y="${gy+.5}" font-size="7.5" text-anchor="middle" dominant-baseline="central">${M.g[0]}</text><text x="${px}" y="${py+.5}" font-size="7.5" text-anchor="middle" dominant-baseline="central">${M.hero}</text></svg>`};
+const drawMaze=()=>{app.innerHTML=backA()+`<div class="mzhead"><span>Labirinto ${S.lvl+1}</span><span>${M.n} × ${M.n}</span></div><div class="mz" id="mz">${mazeSvg()}</div>${M.won?`<div class="win" style="padding:16px 0 0"><h2>Você achou! 🎉</h2><div class="nav"><button class="btn" data-a="mnext" style="max-width:none">Próximo labirinto ▶</button><button class="btn" data-a="mredo" style="max-width:none">🔁 Mesmo tamanho</button></div></div>`:`<div class="pad"><button class="btn u" data-a="go" data-d="up"><i>⬆️</i>Cima</button><button class="btn l" data-a="go" data-d="left"><i>⬅️</i>Esquerda</button><button class="btn d" data-a="go" data-d="down"><i>⬇️</i>Baixo</button><button class="btn r" data-a="go" data-d="right"><i>➡️</i>Direita</button></div>`}`};
+const move=dir=>{if(!M||M.won)return;const {n,c}=M,i=M.p,k={up:['n',-n],down:['s',n],left:['w',-1],right:['e',1]}[dir];
+ if(c[i][k[0]]){sfx.bump();speak('Ops, uma parede!');const z=document.getElementById('mz');z.classList.remove('bump');void z.offsetWidth;z.classList.add('bump');return}
+ M.p=i+k[1];if(!M.trail.includes(M.p))M.trail.push(M.p);sfx.step();speak({up:'Cima!',down:'Baixo!',left:'Esquerda!',right:'Direita!'}[dir]);
+ if(M.p===n*n-1){M.won=true;addStar();drawMaze();sfx.win();const r=document.getElementById('mz').getBoundingClientRect();pop(r.left+r.width/2,r.top+r.height/2,['⭐','🎉','✨']);speak(`Eba! Você achou ${M.g[1]}! O próximo labirinto é maior!`)}else document.getElementById('mz').innerHTML=mazeSvg()};
+
+const render=()=>{starEl.textContent='⭐ '+S.stars;if(S.view==='maze')return startMaze();if(S.view==='emily'){if(window.EMILY)return window.EMILY.home();S.view='home'}if(S.view==='daniel'){if(window.EMILY)return window.EMILY.daniel();S.view='home'}({home,world,learn,tod,tsound,tpop,tcount,anne}[S.view]||home)()};
+
+// ================= events =================
+document.getElementById('home').onclick=()=>{sfx.tap();S.view='home';Q=null;M=null;try{speechSynthesis.cancel()}catch(e){}render()};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,w=S.w&&W[S.w];
+if(a==='world'){sfx.tap();S.w=b.dataset.w;Q=null;if(W[S.w].maze){S.view='maze';render();return}if(W[S.w].tod){S.view='tod';render();speak('Mundo da Sophie!');return}if(W[S.w].emi){S.view='emily';render();return}if(W[S.w].dan){S.view='daniel';render();return}if(W[S.w].ann){S.view='anne';render();speak(W.ann.name+'!');return}S.view='world';render();speak(W[S.w].name)}
+else if(a==='learn'){sfx.tap();S.view='learn';S.i=0;render()}
+else if(a==='say'){sfx.tap();speak(w.items[S.i].say)}
+else if(a==='prev'||a==='next'){sfx.tap();S.i=(S.i+(a==='next'?1:-1)+w.items.length)%w.items.length;render();document.querySelector('.th.on')?.scrollIntoView({block:'nearest'})}
+else if(a==='jump'){sfx.tap();S.i=+b.dataset.i;render();scrollTo({top:0,behavior:'smooth'})}
+else if(a==='play'){sfx.tap();S.view='play';Q={n:0,total:10,got:0};newQ()}
+else if(a==='ask'){speak(Q.cur.askS)}
+else if(a==='go'){move(b.dataset.d)}
+else if(a==='tgo'){sfx.tap();const g=b.dataset.g;if(GEN[g]){S.view='play';Q={n:0,total:5,got:0,g};newQ()}else{S.view=g;render()}}
+else if(a==='tsay'){const an=TA[+b.dataset.k];tone(520+rnd(400),0,.12,'triangle',.12);b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');speak(an[2])}
+else if(a==='pop'){if(P.n>=20||b.dataset.p)return;b.dataset.p=1;P.n++;b.textContent='💥';b.style.filter='none';tone(1000,0,.04,'square',.12);tone(260,.03,.12,'triangle',.15);document.getElementById('pc').textContent=P.n;
+ if(P.n===20){addStar();sfx.win();speak('Vinte balões! Eba!');const r=b.getBoundingClientRect();pop(r.left+r.width/2,r.top,['🎈','🎉','⭐']);document.getElementById('pn').innerHTML='<button class="btn" data-a="tgo" data-g="tpop" style="max-width:none">🔁 De novo!</button>'}else speak(nw(P.n)+'!');
+ setTimeout(()=>{if(P.n<20&&b.isConnected)b.outerHTML=balloon(b.dataset.k)},700)}
+else if(a==='cnt'){if(b.querySelector('b'))return;C.c++;b.insertAdjacentHTML('beforeend',`<b>${C.c}</b>`);b.classList.add('hop');sfx.step();
+ if(C.c===C.n){sfx.good();addStar();speak(`${nwf(C.n,C.e[3])}! ${nwf(C.n,C.e[3])} ${C.n===1?C.e[1]:C.e[2]}! Eba!`);const r=b.getBoundingClientRect();pop(r.left+r.width/2,r.top,['⭐','🎉','✨']);document.getElementById('cn').innerHTML='<button class="btn" data-a="tgo" data-g="tcount" style="max-width:none">Mais! ▶</button>'}else speak(nwf(C.c,C.e[3])+'!')}
+else if(a==='tcask'){speak(`Vamos contar ${C.e[3]?'as':'os'} ${C.e[2]}! Toque em cada um.`)}
+else if(a==='mnext'){sfx.tap();S.lvl++;save();startMaze()}
+else if(a==='mredo'){sfx.tap();startMaze()}
+else if(a==='pick'){if(b.classList.contains('bad')||Q.lock)return;const c=Q.cur,o=c.opts[+b.dataset.k];
+ if(o.ok){Q.lock=true;b.classList.add('good');sfx.good();const r=b.getBoundingClientRect();pop(r.left+r.width/2,r.top,['⭐','🎉','✨']);if(!c.miss){Q.got++;addStar()}
+  speak(c.yes);setTimeout(()=>{Q.lock=false;Q.n++;Q.n>=Q.total?done():newQ()},2600)}
+ else{c.miss=true;b.classList.add('bad');sfx.bad();speak('Ops! Tente de novo!')}}
+});
+addEventListener('keydown',e=>{const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];if(!k)return;if(S.view==='maze'){e.preventDefault();move(k)}else if(S.view==='learn'&&(k==='left'||k==='right'))app.querySelector(`[data-a=${k==='right'?'next':'prev'}]`)?.click()});
+let sw0=null;
+app.addEventListener('pointerdown',e=>{if(e.target.closest('#mz'))sw0=[e.clientX,e.clientY]});
+app.addEventListener('pointerup',e=>{if(!sw0)return;const dx=e.clientX-sw0[0],dy=e.clientY-sw0[1];sw0=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))});
+
+window.LX={app,sfx,rnd,shuf,pop};
+// ================= boot =================
+const start=d=>{try{S.stars=+localStorage.getItem('lxpt-stars')||0;S.lvl=+localStorage.getItem('lxpt-maze')||0}catch(e){}if(d&&d.view){S.stars=Math.max(S.stars,d.stars|0);S.lvl=Math.max(S.lvl,d.lvl|0);S.w=d.w;S.i=d.i|0;S.view=d.view==='play'?'world':d.view;if(!W[S.w]&&S.view!=='home')S.view='home'}render()};
+window.claude?.hot?.snapshot?.(()=>({stars:S.stars,view:S.view,w:S.w,i:S.i,lvl:S.lvl}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script src="world.js"></script>
+<script src="lessons.js"></script>
+<script src="daniel.js"></script>
+<script src="emily.js"></script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

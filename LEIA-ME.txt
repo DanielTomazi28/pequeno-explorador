@@ -1,0 +1,50 @@
+PEQUENO EXPLORADOR — como publicar e instalar
+==============================================
+
+O que tem nesta pasta
+- index.html, world.js, lessons.js, daniel.js, emily.js → o jogo
+- manifest.webmanifest, sw.js, ícones → fazem virar app e funcionar offline
+- fredoka-*.woff2 → a fonte, embutida para funcionar sem internet
+
+PASSO 1 — Publicar de graça no GitHub Pages (uma vez só, uns 10 minutos)
+1. Crie uma conta em https://github.com (gratuita).
+2. Clique em "+" → "New repository".
+   Nome: pequeno-explorador · marque "Public" · clique em "Create repository".
+3. Na página do repositório, clique em "uploading an existing file".
+4. Selecione TODOS os arquivos desta pasta (descompactados) e arraste para a página.
+   Clique em "Commit changes".
+5. Vá em "Settings" → "Pages" (menu da esquerda).
+   Em "Branch", escolha "main" e a pasta "/ (root)" → "Save".
+6. Espere 1 a 2 minutos. O link do app será:
+   https://SEU-USUARIO.github.io/pequeno-explorador/
+
+PASSO 2 — Instalar no celular e no tablet
+1. Abra o link no Chrome (com internet, só na primeira vez).
+2. Toque em ⋮ → "Instalar app" (ou "Adicionar à tela inicial").
+3. Pronto: abre em tela cheia pelo ícone e funciona SEM internet.
+   Para garantir o modo offline, abra o app uma vez com internet e navegue
+   por alguns mundos antes de viajar.
+
+VOZ
+- A voz usa o "texto para fala" do aparelho. Se não falar, confira em
+  Configurações → Acessibilidade → Saída de texto para fala, e instale a voz
+  em português (Brasil) do Google para uso offline.
+
+PROGRESSO
+- Estrelas, XP e recordes ficam salvos em cada aparelho.
+- Desinstalar o app ou limpar os dados do Chrome apaga o progresso.
+
+PRIVACIDADE
+- No plano gratuito do GitHub Pages o site é público: quem tiver o link
+  consegue abrir. O jogo mostra os nomes Daniel, Emily, Anne e Sophie.
+  Não divulgue o link se preferir manter isso restrito.
+
+COMO ATUALIZAR DEPOIS
+1. Substitua os arquivos alterados no repositório (Add file → Upload files).
+2. No arquivo sw.js, troque CACHE='explorador-v1' por 'explorador-v2' (v3, v4…).
+3. Os aparelhos baixam a versão nova na próxima vez que abrirem o app com internet.
+
+PLAY STORE (opcional, mais tarde)
+- Com o app publicado, use https://www.pwabuilder.com : cole o link e ele gera
+  o pacote Android (.aab/.apk). Publicar na Play Store exige uma conta de
+  desenvolvedor do Google, que tem uma taxa única.
