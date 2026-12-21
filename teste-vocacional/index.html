@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste vocacional</title>
+<meta name="claude:search" content="Teste vocacional em português para adolescentes de 12 a 14 anos, com 60 atividades para avaliar de Nada a ver até Adoro. Cada resposta acende uma peça de um mosaico redondo colorido. No fim, mostra um gráfico de seis áreas de interesse, profissões para conhecer, coisas para experimentar e perguntas para conversar em família. Também: questionário de interesses, orientação profissional, RIASEC, modelo de Holland.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#0c2f33);--ink:light-dark(#1d1a2b,#fff6dc);--card:light-dark(#fffaf0,#14444a);--off:light-dark(#f0b91f,#1b545b);--btn:light-dark(#1d1a2b,#ffd23f);--btnt:light-dark(#fff,#1d1a2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,Verdana,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:20px max(16px,4vw) 48px}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(34px,7vw,52px)}h2{font-size:clamp(25px,4.5vw,36px)}h3{font-size:20px}
+p{margin:0;max-width:66ch}[hidden]{display:none!important}
+button{font:600 16px/1.2 Lexend,Verdana,sans-serif;min-height:48px;padding:12px 20px;border:0;border-radius:14px;background:var(--btn);color:var(--btnt);cursor:pointer}
+button.q{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #1d5bd8;outline-offset:3px}h1:focus,h2:focus{outline:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+#play{display:grid;gap:18px 48px;align-items:center}
+#mos{display:block;width:min(100%,380px);margin:auto}#mos path{fill:var(--off);transition:fill .3s}
+#mos text{fill:var(--ink);font:700 30px Lexend,Verdana,sans-serif;text-anchor:middle}
+#intro,#ask{display:grid;gap:18px;justify-items:start}
+#ask{gap:14px;justify-items:stretch}#ask h2{min-height:3.3em;display:flex;align-items:center}
+#ans{display:grid;gap:8px}#ans button{background:var(--card);color:var(--ink);text-align:left;display:flex;align-items:center;gap:14px}
+#ans i{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink);display:grid;place-items:center}
+#ans i::after{content:"";width:var(--s);height:var(--s);border-radius:50%;background:#e5383b}
+#ans button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
+@media(hover:hover){#ans button:hover{box-shadow:inset 0 0 0 2px var(--ink)}}
+.asking #mos{width:min(42vw,170px)}
+@media(min-width:760px){#play{grid-template-columns:1fr 1fr;min-height:calc(100vh - 90px)}#play #mos,.asking #mos{width:min(100%,440px)}}
+</style>
+<section id="play">
+  <svg id="mos" viewBox="-160 -160 320 320" role="img" aria-label="Mosaico que ganha uma peça a cada resposta"></svg>
+  <div id="intro">
+    <h1>Teste vocacional</h1>
+    <p>São 60 atividades. Diga o quanto cada uma combina com você e veja no fim quais áreas mais chamam a sua atenção. Leva uns 10 minutos.</p>
+    <p>Não tem resposta certa. Pense se você <b>gostaria</b> de fazer, sem se preocupar se já sabe, se dá dinheiro ou se os outros acham legal.</p>
+    <button id="go">Começar</button>
+  </div>
+  <div id="ask" hidden>
+    <h2 id="qt" aria-live="polite"></h2>
+    <div id="ans"></div>
+    <div class="row"><button class="q" id="back">Voltar</button><button class="q" id="next">Avançar</button></div>
+  </div>
+</section>
+
+<style>
+#res{display:grid;gap:44px}
+.top{display:grid;gap:20px 48px;align-items:center}.top>div{display:grid;gap:16px}
+#rad{width:min(100%,480px);margin:auto;display:block;overflow:visible}#rad text{fill:var(--ink);font:600 14px Lexend,Verdana,sans-serif;text-anchor:middle}#rad .n{font-weight:700;font-size:18px}
+#rad .g{fill:none;stroke:var(--ink);stroke-opacity:.25}
+.note{background:var(--card);border-radius:14px;padding:14px 18px}
+#areas{display:grid;gap:18px}
+#areas article{background:var(--card);border-radius:22px;overflow:hidden}
+#areas header{background:var(--c);color:var(--t);padding:18px 22px;display:grid;gap:6px}
+#areas header h3{font-size:26px}
+#areas dl{margin:0;padding:18px 22px;display:grid;gap:14px 32px}dt{font-weight:700}dd{margin:0}
+@media(min-width:760px){.top{grid-template-columns:1fr 1fr}#areas dl{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr 1fr}}
+.two{display:grid;gap:32px 48px}.two>div{display:grid;gap:12px;align-content:start}
+ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
+</style>
+<section id="res" hidden>
+  <div class="top">
+    <div><h1 id="rt" tabindex="-1"></h1><p id="rp"></p><p class="note" id="rn" hidden></p>
+      <div class="row"><button id="copy">Copiar resultado</button><button class="q" id="rev">Rever respostas</button></div></div>
+    <svg id="rad" viewBox="0 0 400 370" role="img"></svg>
+  </div>
+  <div style="display:grid;gap:18px"><h2>Suas três áreas mais fortes</h2><div id="areas"></div></div>
+  <div class="two">
+    <div><h2>Para conversar em família</h2>
+      <ul><li>Qual resultado te surpreendeu? Por quê?</li><li>Em que momento você se distrai tanto fazendo algo que nem vê o tempo passar?</li><li>Você gosta da atividade em si ou de quem faz junto com você?</li><li>Quem a gente conhece que trabalha com isso e toparia contar como é o dia a dia?</li><li>Qual das sugestões acima dá para testar neste mês?</li></ul></div>
+    <div><h2>O que este teste não diz</h2>
+      <p>Ele mostra do que você gosta hoje, não o que você faz bem nem o que deve ser. Na sua idade os interesses ainda mudam bastante, então use o resultado para experimentar coisas e refaça daqui a um ano.</p>
+      <p>As seis áreas seguem o modelo de interesses do psicólogo John Holland. As perguntas foram escritas para esta página e não passaram por validação científica. Para uma orientação profissional completa, procure um psicólogo ou a orientação da escola.</p>
+      <div class="row"><button class="q" id="again">Refazer do zero</button></div></div>
+  </div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const A=[
+{k:'R',n:'Mão na massa',c:'#e5383b',t:'#fff',d:'Você gosta de construir, consertar e mexer com coisas reais, muitas vezes em movimento ou ao ar livre.',
+ p:'Engenharia mecânica ou civil, agronomia, veterinária de campo, pilotagem, mecânica, eletrotécnica, gastronomia, bombeiros, educação física.',
+ e:'Educação física, física e as aulas de laboratório.',x:'Consertar algo quebrado em casa com um adulto, montar um robô simples, cuidar de uma horta ou cozinhar uma receita inteira.'},
+{k:'I',n:'Investigar',c:'#1d5bd8',t:'#fff',d:'Você gosta de entender o porquê das coisas, fazer perguntas e resolver problemas difíceis.',
+ p:'Medicina, biologia, química, física, ciência de dados, programação, psicologia, arqueologia, astronomia, farmácia.',
+ e:'Ciências, matemática e história, quando ela vira investigação.',x:'Participar de uma olimpíada de matemática ou ciências, fazer um experimento e anotar tudo, aprender a programar um jogo pequeno.'},
+{k:'A',n:'Criar',c:'#ff7ab8',t:'#1d1a2b',d:'Você gosta de inventar, se expressar e fazer as coisas do seu jeito.',
+ p:'Design, arquitetura, música, cinema e vídeo, publicidade, moda, jogos digitais, teatro, escrita, fotografia, ilustração.',
+ e:'Artes, português e redação.',x:'Gravar e editar um vídeo curto, escrever uma história, entrar no teatro ou na banda, redesenhar o seu quarto no papel.'},
+{k:'S',n:'Cuidar e ensinar',c:'#0f7f55',t:'#fff',d:'Você gosta de estar com pessoas, ouvir, explicar e ajudar a melhorar a vida de alguém.',
+ p:'Professor, psicologia, enfermagem, medicina, fisioterapia, fonoaudiologia, serviço social, pedagogia, nutrição.',
+ e:'Português, história, ciências e trabalhos em grupo.',x:'Ensinar uma matéria para um colega, ajudar numa ação voluntária com a família, organizar brincadeiras para crianças menores.'},
+{k:'E',n:'Liderar',c:'#f77f00',t:'#1d1a2b',d:'Você gosta de convencer, tomar decisões, começar projetos e fazer as coisas acontecerem.',
+ p:'Administração, direito, vendas, marketing, relações internacionais, jornalismo, produção de eventos, abrir o próprio negócio.',
+ e:'Português, história, geografia e apresentações orais.',x:'Ser representante de turma, organizar um campeonato, vender algo que você mesmo fez, participar de um debate.'},
+{k:'C',n:'Organizar',c:'#0b8a99',t:'#fff',d:'Você gosta de ordem, planejamento e de ver tudo certo nos detalhes.',
+ p:'Contabilidade, economia, logística, biblioteconomia, análise de sistemas, finanças, estatística, administração, gestão de qualidade.',
+ e:'Matemática, geografia e tarefas com método.',x:'Planejar o orçamento de um passeio, montar uma planilha da sua mesada, organizar as fotos da família, ser responsável pelo cronograma de um trabalho.'}];
+const Q={
+R:['Consertar uma bicicleta','Montar um móvel seguindo o manual','Cuidar de uma horta ou de animais','Construir algo de madeira','Usar ferramentas como furadeira e chave de fenda','Montar um robô ou carrinho com motor','Acampar e se virar na natureza','Descobrir como desmontar e montar um aparelho','Preparar uma refeição do começo ao fim','Pilotar um drone ou operar uma máquina'],
+I:['Fazer experimentos de ciências','Resolver um enigma bem difícil','Pesquisar a fundo um assunto que me deixou curioso','Observar células no microscópio','Entender como o cérebro funciona','Aprender a programar um computador','Assistir a documentários sobre o espaço','Investigar por que uma experiência deu errado','Estudar fósseis ou civilizações antigas','Testar uma ideia para ver se ela é verdadeira'],
+A:['Desenhar ou pintar','Escrever histórias ou poemas','Tocar um instrumento ou compor uma música','Atuar numa peça de teatro','Gravar e editar vídeos','Criar o visual de um personagem ou de um jogo','Inventar uma decoração diferente para um ambiente','Tirar fotos procurando o melhor ângulo','Criar roupas, acessórios ou artesanato','Inventar uma coreografia'],
+S:['Explicar a matéria para um colega','Ouvir um amigo que está com um problema','Brincar e cuidar de crianças pequenas','Participar de um projeto voluntário','Ajudar alguém que se machucou','Receber bem um aluno novo na turma','Ajudar dois amigos a fazer as pazes','Fazer companhia para uma pessoa idosa','Ensinar alguém a praticar um esporte ou hobby','Pensar em como deixar a escola melhor para todos'],
+E:['Liderar um trabalho em grupo','Vender algo que eu fiz','Convencer as pessoas de uma ideia','Organizar um evento ou campeonato','Falar em público','Ser representante da turma','Imaginar um negócio e como ele daria dinheiro','Defender minha opinião num debate','Negociar uma troca que seja boa para os dois lados','Criar uma campanha para divulgar alguma coisa'],
+C:['Organizar meu material por cor ou assunto','Montar uma planilha ou tabela','Controlar os gastos de uma viagem','Fazer uma lista e riscar cada tarefa feita','Revisar um texto para achar erros','Planejar o horário de estudos da semana','Catalogar uma coleção de livros, cartas ou fotos','Seguir um passo a passo com cuidado','Conferir se as contas estão certas','Cuidar da agenda e dos prazos de um grupo']};
+const P={RI:['descobrir como as coisas funcionam e construir soluções','engenharia, robótica, biotecnologia'],RA:['criar com as mãos','arquitetura, marcenaria, gastronomia, design de produto'],RS:['ajudar pessoas de um jeito prático','fisioterapia, educação física, resgate, enfermagem'],RE:['pôr projetos concretos de pé','construção civil, agronegócio, produção de eventos'],RC:['fazer coisas com precisão','logística, eletrotécnica, controle de qualidade'],
+IA:['unir curiosidade e imaginação','jogos digitais, arquitetura, animação científica'],IS:['entender pessoas para poder ajudar','medicina, psicologia, pesquisa em educação'],IE:['transformar ideias em projetos','tecnologia, inovação, criação de empresas'],IC:['achar respostas nos dados','ciência de dados, estatística, computação, farmácia'],
+AS:['usar a criatividade para tocar as pessoas','ensino de artes, musicoterapia, teatro, pedagogia'],AE:['criar e divulgar ideias','publicidade, produção de cinema, moda, jornalismo'],AC:['criar com capricho e método','design gráfico, edição de vídeo, editoração'],
+SE:['mobilizar pessoas','gestão escolar, recursos humanos, direito, turismo'],SC:['cuidar das pessoas com organização','administração hospitalar, secretariado, nutrição'],EC:['liderar com planejamento','administração, economia, contabilidade, comércio exterior']};
+const L=['Nada a ver comigo','Combina pouco','Mais ou menos','Gosto','Adoro'];
+/* ordem intercalada: cada rodada traz as seis áreas em posição diferente */
+const O=[];for(let r=0;r<10;r++)for(let j=0;j<6;j++){const a=(j*(r%2?5:1)+r*2+(r%3))%6;O.push([a,Q[A[a].k][r]])}
+const N=O.length,KEY='teste-vocacional-1';
+let s={a:Array(N).fill(null),i:0,v:'intro'},lock=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const ok=d=>d&&Array.isArray(d.a)&&d.a.length===N;
+
+/* mosaico: anéis de 10, 20 e 30 peças */
+const pt=(r,t)=>(r*Math.sin(t)).toFixed(1)+' '+(-r*Math.cos(t)).toFixed(1);
+const wedge=(r0,r1,t0,t1)=>`M${pt(r0,t0)}L${pt(r1,t0)}A${r1} ${r1} 0 0 1 ${pt(r1,t1)}L${pt(r0,t1)}A${r0} ${r0} 0 0 0 ${pt(r0,t0)}Z`;
+let m='';[[10,42,76],[20,80,115],[30,119,156]].forEach(([n,r0,r1])=>{for(let i=0;i<n;i++){const t=2*Math.PI/n,g=1.6/r0;m+=`<path d="${wedge(r0,r1,i*t+g,(i+1)*t-g)}"/>`}});
+$('mos').innerHTML=m+'<text y="11"></text>';
+const tiles=[...$('mos').querySelectorAll('path')],mt=$('mos').querySelector('text');
+$('ans').innerHTML=L.map((l,i)=>`<button data-v="${i}" id="r${i}"><i style="--s:${i*4.5}px"></i>${l}</button>`).join('');
+
+function paint(){
+  const done=s.a.filter(x=>x!==null).length,intro=s.v==='intro';
+  tiles.forEach((p,i)=>p.style.fill=(intro&&!done)||s.a[i]!==null?A[(i*5+(i/6|0))%6].c:'');
+  mt.textContent=intro&&!done?'':done;
+  $('play').hidden=s.v==='res';$('res').hidden=s.v!=='res';
+  $('intro').hidden=!intro;$('ask').hidden=s.v!=='ask';
+  $('play').classList.toggle('asking',s.v==='ask');
+  $('go').textContent=done?'Continuar de onde parei':'Começar';
+  if(s.v==='ask'){
+    $('qt').textContent=O[s.i][1];
+    document.querySelectorAll('#ans button').forEach((b,i)=>b.setAttribute('aria-pressed',s.a[s.i]===i));
+    $('next').disabled=s.a[s.i]===null;
+    $('next').textContent=done===N?'Ver resultado':'Avançar';
+  }
+  if(s.v==='res')result();
+  save();
+}
+function advance(){
+  if(s.i<N-1)s.i++;
+  else{const g=s.a.indexOf(null);if(g<0){s.v='res'}else s.i=g}
+  paint();if(s.v==='res'){scrollTo(0,0);$('rt').focus({preventScroll:true})}
+}
+function pick(v){if(lock)return;const first=s.a[s.i]===null;s.a[s.i]=v;paint();
+  if(first){lock=1;setTimeout(()=>{lock=0;advance()},260)}}
+$('ans').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.v)};
+$('go').onclick=()=>{s.v='ask';const g=s.a.indexOf(null);s.i=g<0?0:g;paint();scrollTo(0,0)};
+$('back').onclick=()=>{if(lock)return;if(s.i)s.i--;else s.v='intro';paint()};
+$('next').onclick=()=>{if(lock)return;if(s.a.includes(null))advance();else{s.v='res';paint();scrollTo(0,0);$('rt').focus({preventScroll:true})}};
+$('rev').onclick=()=>{s.v='ask';s.i=0;paint();scrollTo(0,0)};
+let arm=0;$('again').onclick=()=>{if(!arm){arm=1;$('again').textContent='Toque de novo para apagar tudo';setTimeout(()=>{arm=0;$('again').textContent='Refazer do zero'},4000);return}
+  s={a:Array(N).fill(null),i:0,v:'intro'};paint();scrollTo(0,0)};
+addEventListener('keydown',e=>{if(s.v!=='ask'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if(e.key>='1'&&e.key<='5')pick(e.key-1);if(e.key==='ArrowLeft')$('back').click();if(e.key==='ArrowRight'&&!$('next').disabled)$('next').click()});
+
+function scores(){const t=Array(6).fill(0);O.forEach(([a],i)=>t[a]+=s.a[i]||0);return t}
+let txt='';
+function result(){
+  const t=scores(),pc=t.map(x=>Math.round(x/40*100)),o=[0,1,2,3,4,5].sort((a,b)=>t[b]-t[a]||a-b);
+  const [a,b,c]=o,pr=P[A[Math.min(a,b)].k+A[Math.max(a,b)].k];
+  const flat=t[a]-t[o[5]]<=5,low=t[a]<18;
+  $('rt').textContent=low||flat?'Seu mapa ainda está aberto':`${A[a].n} e ${A[b].n.toLowerCase()}`;
+  $('rp').textContent=low?'Poucas atividades te animaram hoje. Isso acontece, e pode ser só questão de conhecer coisas novas. Veja abaixo as áreas que mais apareceram.':
+    flat?'Suas seis áreas ficaram quase iguais. Você tem interesses variados, então vale experimentar um pouco de tudo antes de escolher um caminho.':
+    `Essas duas áreas juntas combinam com quem gosta de ${pr[0]}. Alguns caminhos que misturam as duas: ${pr[1]}.`;
+  const tie=!low&&!flat&&t[b]-t[c]<=1;$('rn').hidden=!tie;
+  if(tie)$('rn').textContent=`${A[c].n} ficou praticamente empatada com ${A[b].n.toLowerCase()}. Considere as três.`;
+  const R=115,cx=200,cy=185,q=(r,g)=>[(cx+r*Math.sin(g)).toFixed(1),(cy-r*Math.cos(g)).toFixed(1)],h=Math.PI/3;
+  let g=[.5,1].map(f=>`<circle class="g" cx="${cx}" cy="${cy}" r="${R*f}"/>`).join('');
+  A.forEach((x,i)=>{const r=Math.max(3,R*pc[i]/100),g0=i*h-h/2+.03,g1=i*h+h/2-.03;
+    g+=`<path fill="${x.c}" d="M${cx} ${cy}L${q(r,g0)}A${r} ${r} 0 0 1 ${q(r,g1)}Z"/>`;
+    const l=q(i%3?155:145,i*h),w=x.n==='Cuidar e ensinar'?0:0;
+    g+=`<text x="${l[0]}" y="${+l[1]-3}">${x.n}</text><text class="n" x="${l[0]}" y="${+l[1]+16}">${pc[i]}%</text>`});
+  $('rad').innerHTML=g;$('rad').setAttribute('aria-label','Interesse por área: '+o.map(i=>A[i].n+' '+pc[i]+'%').join(', '));
+  $('areas').innerHTML=[a,b,c].map(i=>{const x=A[i];return`<article style="--c:${x.c};--t:${x.t}"><header><h3>${x.n}</h3><p>${x.d}</p></header><dl><div><dt>Profissões para conhecer</dt><dd>${x.p}</dd></div><div><dt>Para experimentar já</dt><dd>${x.x}</dd></div><div><dt>Na escola, aparece em</dt><dd>${x.e}</dd></div></dl></article>`}).join('');
+  txt='Meu teste vocacional\n\n'+o.map(i=>`${A[i].n}: ${pc[i]}%`).join('\n')+`\n\n${$('rp').textContent}\n\nPara experimentar:\n`+[a,b,c].map(i=>`- ${A[i].n}: ${A[i].x}`).join('\n');
+}
+$('copy').onclick=async()=>{let m='Copiado';try{await navigator.clipboard.writeText(txt)}catch(e){m='Não deu para copiar'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copiar resultado',2000)};
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>s);
+const start=d=>{if(ok(d))s=d;else try{const x=JSON.parse(localStorage.getItem(KEY));if(ok(x)){s=x;if(s.v==='ask')s.v='intro'}}catch(e){}paint()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
