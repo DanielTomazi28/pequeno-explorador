@@ -387,6 +387,12 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 <script src="daniel.js"></script>
 <script src="olho.js"></script>
 <script src="emily.js"></script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script>if("serviceWorker" in navigator){
+// Atualização automática: procura versão nova ao abrir e ao voltar para o app; recarrega logo na abertura ou quando o app sai da tela.
+const sw=navigator.serviceWorker,had=!!sw.controller;let nova=false;
+addEventListener("load",()=>sw.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));
+sw.addEventListener("controllerchange",()=>{if(!had||nova)return;nova=true;if(document.hidden||performance.now()<15000)location.reload()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(nova)location.reload()}else sw.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
+}</script>
 </body>
 </html>
