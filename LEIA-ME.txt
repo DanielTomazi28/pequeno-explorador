@@ -2,7 +2,7 @@ PEQUENO EXPLORADOR — como publicar e instalar
 ==============================================
 
 O que tem nesta pasta
-- index.html, world.js, lessons.js, daniel.js, emily.js → o jogo
+- index.html, world.js, lessons.js, daniel.js, olho.js, emily.js → o jogo
 - manifest.webmanifest, sw.js, ícones → fazem virar app e funcionar offline
 - fredoka-*.woff2 → a fonte, embutida para funcionar sem internet
 
