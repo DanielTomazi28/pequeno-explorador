@@ -8,7 +8,7 @@ window.SITE={poe:(a,b)=>faz('readwrite',s=>s.put(b,a)),async url(a){if(urls[a])r
 const fotos={async upload(b){const id='f'+crypto.randomUUID().replace(/-/g,'');await SITE.poe(id,b);return{id}},async delete(a){await faz('readwrite',s=>s.delete(a));return{deleted:true}}};
 window.claude={use:async n=>n==='assets'?fotos:null};
 navigator.storage?.persist?.().catch(()=>{});
-const VERSAO=3; // igual à do sw.js
+const VERSAO=4; // igual à do sw.js
 const sw=navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'}).catch(()=>null);
 const procura=async()=>{try{await(await sw)?.update()}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)procura()});
