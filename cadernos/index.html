@@ -155,42 +155,42 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .diario #dia{text-align:center;padding:8px 16px 0;color:#a5566c}
 .diario #tit{text-align:center;padding:0 16px}#figs{display:flow-root}
 .diario ::placeholder{color:#d59aaa;-webkit-text-stroke:0}
-.cal{--bg:#efede4;--line:#dcd6c6;--teal:#b5121b;--verm:#b5121b;--verde:#5c6b3a}
-#agenda{width:100%;max-width:760px;margin:0 auto;color:var(--verm);font-family:"Rouge Script",cursive;--l:38px;-webkit-text-stroke:.3px currentColor}
+.cal{--bg:#efede4;--line:#dcd6c6;--teal:#5b4691;--tinta:#3f2f66;--dom:#b0527c}
+#agenda{width:100%;max-width:760px;margin:0 auto;color:var(--tinta);font-family:"Rouge Script",cursive;--l:38px;-webkit-text-stroke:.3px currentColor}
 .cal #mesa{background:var(--bg)}
 #mes>img{display:block;width:100%;aspect-ratio:1.65;object-fit:cover}
 #agenda button{font-family:inherit;color:inherit}
 #mesT{display:flex;align-items:baseline;gap:14px;margin:14px 4px 8px;font-size:54px;line-height:1.1;font-weight:400}
 #mesT span:first-child{font-size:62px}#mesT span:last-child{margin-left:auto;font-size:40px}
-#dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:3px dotted var(--verm)}
-#dias>*{border:0 dotted #b5121bb0;border-width:0 1px 1px 0;display:grid;place-items:center;align-content:center}
+#dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:3px dotted var(--tinta)}
+#dias>*{border:0 dotted #3f2f66a8;border-width:0 1px 1px 0;display:grid;place-items:center;align-content:center}
 #dias>:nth-child(7n){border-right:0}#dias>:nth-child(n+43){border-bottom:0}
-#dias small{height:40px;font-size:21px;border-width:0 0 3px;border-color:var(--verm)}
+#dias small{height:40px;font-size:21px;border-width:0 0 3px;border-color:var(--tinta)}
 #dias>:nth-child(n+8){height:clamp(52px,14vw,84px);font-size:clamp(29px,7.800vw,42px);position:relative}
-#dias>:nth-child(7n+1){color:var(--verde)}
+#dias>:nth-child(7n+1){color:var(--dom)}
 #dias>span{opacity:.32}
 #dias b{font-weight:400;display:grid;place-items:center;width:1.350em;height:1.350em;line-height:1;border-radius:50%}
-#dias .fer b{box-shadow:inset 0 0 0 2px currentColor}#dias .hoje b{background:var(--verm);color:#fff}
-#dias .tem{background:#f2c9c8}
+#dias .fer b{box-shadow:inset 0 0 0 2px currentColor}#dias .hoje b{background:var(--tinta);color:#fff}
+#dias .tem{background:#dccfee}
 #dias em{display:none}
-@media(min-width:620px){#dias .tem{align-content:start}#dias .tem b{height:1.150em}#dias em{display:block;font-style:normal;font-size:19px;line-height:1.1;max-width:100%;padding:0 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5c0a10}}
+@media(min-width:620px){#dias .tem{align-content:start}#dias .tem b{height:1.150em}#dias em{display:block;font-style:normal;font-size:19px;line-height:1.1;max-width:100%;padding:0 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3f2f66}}
 #datas{margin:12px 0 0;padding:0;list-style:none;font-size:26px;line-height:1.3}
-#datas button{width:100%;min-height:44px;display:flex;gap:12px;align-items:center;text-align:left;border-bottom:1px dotted #b5121b70;padding:5px 4px;overflow-wrap:anywhere}
-#datas b{font-weight:400;min-width:1.500em;text-align:right;font-size:28px}#datas .f{color:var(--verde)}
-.nota{margin-top:20px;background:#e3aaa7;padding:16px 18px 22px}
+#datas button{width:100%;min-height:44px;display:flex;gap:12px;align-items:center;text-align:left;border-bottom:1px dotted #3f2f6670;padding:5px 4px;overflow-wrap:anywhere}
+#datas b{font-weight:400;min-width:1.500em;text-align:right;font-size:28px}#datas .f{color:var(--dom)}
+.nota{margin-top:20px;background:#c4b4d9;padding:16px 18px 22px}
 .nota h3{margin:0;font-size:42px;font-weight:400;line-height:1.1}
 .nota .lp{margin-top:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='38'%3E%3Cpath fill='%23fff' d='M0 34h5v3H0z'/%3E%3C/svg%3E")}
-.nota .lp textarea,.nota .lp div{font:29px/var(--l) "Rouge Script",cursive;color:#640c13;padding:9px 2px 0}
-.nota textarea:focus{outline:0}.nota ::placeholder{color:#8f3d40}
+.nota .lp textarea,.nota .lp div{font:29px/var(--l) "Rouge Script",cursive;color:#33244f;padding:9px 2px 0}
+.nota textarea:focus{outline:0}.nota ::placeholder{color:#5f4d82}
 #ano{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:620px){#ano{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
 #ano h2{grid-column:1/-1;margin:0;text-align:center;font-size:60px;font-weight:400;line-height:1.1}
-#ano button{border:2px dotted var(--verm);padding:10px 8px;display:grid;align-content:start}
+#ano button{border:2px dotted var(--tinta);padding:10px 8px;display:grid;align-content:start}
 #ano strong{display:block;font-size:31px;line-height:1.1;font-weight:400;margin-bottom:4px}
 #ano div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:18px;line-height:1.35;text-align:center}
-#ano i{font-style:normal}#ano i:nth-child(7n+1){color:var(--verde)}#ano .m{background:#f2c9c8}#ano .f{text-decoration:underline;text-underline-offset:2px}
+#ano i{font-style:normal}#ano i:nth-child(7n+1){color:var(--dom)}#ano .m{background:#dccfee}#ano .f{text-decoration:underline;text-underline-offset:2px}
 #diaT{width:100%;min-height:92px;border:1px solid #d9cbb4;border-radius:12px;background:#fff;padding:10px 14px;margin-bottom:16px;resize:vertical;display:block}
-#dOk{background:#b5121b;color:#fff}#dApaga{color:#b03a2e;margin-right:auto;padding:0 4px}#dSai{margin-left:auto}#dFer{margin:-8px 0 14px;color:#5c6b3a;font-weight:600}
+#dOk{background:#5b4691;color:#fff}#dApaga{color:#b03a2e;margin-right:auto;padding:0 4px}#dSai{margin-left:auto}#dFer{margin:-8px 0 14px;color:#a34a72;font-weight:600}
 #estado{font-size:13px}
 @media(min-width:620px){#folha{--m:74px}#folha::after{left:58px}}
 </style>
@@ -282,8 +282,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
  <article id="humor" hidden><header><h2>Mood Tracker</h2><p id="hAno"></p><p id="hNota" hidden>Começa em 1º de janeiro!</p></header><div id="hCorpo"><div id="hGrade"></div><ul id="hLeg"></ul></div></article>
  <article id="agenda" hidden>
   <div id="ano" hidden></div>
-  <div id="mes"><img src="capas/rosas.jpg" alt="Pintura de rosas vermelhas e cor-de-rosa"><h2 id="mesT"></h2><div id="dias"></div><ul id="datas"></ul>
-  <section class="nota" id="notaCal"><h3>Notas:</h3><div class="lp" style="--n:10"><div aria-hidden="true"></div><textarea id="calTxt" aria-label="Notas do mês" placeholder="Toque aqui e escreva" maxlength="60000"></textarea></div></section></div>
+  <div id="mes"><img src="capas/lilases.jpg" alt="Pintura de flores lilases, roxas e brancas"><h2 id="mesT"></h2><div id="dias"></div><ul id="datas"></ul>
+  <section class="nota" id="notaCal"><h3>Notas:</h3><div class="lp" style="--n:18"><div aria-hidden="true"></div><textarea id="calTxt" aria-label="Notas do mês" placeholder="Toque aqui e escreva" maxlength="60000"></textarea></div></section></div>
  </article>
  <article id="livros" hidden><h2>Estante de livros</h2><p id="dica"></p><svg id="prat" viewBox="44 0 668 806" role="group" aria-label="Estante"></svg><ul id="lidos"></ul></article>
  </div>
