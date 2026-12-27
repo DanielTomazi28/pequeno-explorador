@@ -8,7 +8,12 @@ window.SITE={poe:(a,b)=>faz('readwrite',s=>s.put(b,a)),async url(a){if(urls[a])r
 const fotos={async upload(b){const id='f'+crypto.randomUUID().replace(/-/g,'');await SITE.poe(id,b);return{id}},async delete(a){await faz('readwrite',s=>s.delete(a));return{deleted:true}}};
 window.claude={use:async n=>n==='assets'?fotos:null};
 navigator.storage?.persist?.().catch(()=>{});
-navigator.serviceWorker?.register('sw.js').catch(()=>{});
+const VERSAO=3; // igual à do sw.js
+const sw=navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'}).catch(()=>null);
+const procura=async()=>{try{await(await sw)?.update()}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)procura()});
+addEventListener('DOMContentLoaded',()=>{const p=document.createElement('p');p.style.cssText='margin:18px 0 0;font-size:14px';const b=document.createElement('button');b.textContent='Buscar novidades';
+  b.onclick=async()=>{b.textContent='Buscando…';await procura();setTimeout(()=>location.replace('./?v='+Date.now()),2500)};p.append('Versão '+VERSAO+' ',b);b.style.marginLeft='8px';document.getElementById('copia').append(p)});
 
 /* globo: descrições da Wikipédia e significados do Wikcionário / Dicionário Aberto */
 const norma=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
