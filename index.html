@@ -124,6 +124,18 @@ main{max-width:900px;margin:auto;padding:0 16px 40px}
 .board.many{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.board.many .big{min-height:72px;font-size:40px;border-radius:18px}.board.many .big b{width:28px;height:28px;font-size:17px;top:2px;right:2px}
 .counter{text-align:center;font-size:72px;font-weight:700;line-height:1;margin:4px 0 14px}
 </style>
+<style>
+.mjb{position:relative;width:min(100%,440px,calc((100dvh - 270px)*.75));min-width:min(100%,280px);margin:12px auto 24px;container-type:inline-size}
+.mjt{position:absolute;border:0;background:none;padding:2px;transform:translate(calc(var(--z)*-5px),calc(var(--z)*-6px));transition:transform .25s,opacity .25s;touch-action:manipulation}
+.mjt span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:16px;background:#fffdf4;color:#2b2340;font-size:15cqw;font-weight:700;line-height:1;border:2px solid #e2d3a4;box-shadow:0 5px 0 #0f766e,0 7px 8px rgba(0,0,0,.3);transition:background .2s,filter .2s}
+.mjt.lock span{background:#b9b5aa;border-color:#98948a;filter:brightness(.72)}
+.mjt.sel{transform:translate(calc(var(--z)*-5px),calc(var(--z)*-6px - 6px))}
+.mjt.sel span{background:#ffe066;border-color:#ff5a5f;outline:4px solid #ff5a5f;outline-offset:-3px}
+.mjt.gone{opacity:0;transform:scale(1.35);pointer-events:none}
+.mjt.no span{animation:shake .4s}
+.mjt.hint span{animation:phint .6s ease-in-out 4;background:#c9f7d4;border-color:#2fa84f}
+@keyframes phint{50%{transform:scale(1.12)}}
+</style>
 <header class="top"><button class="btn" id="home" aria-label="Início">🏠</button><h1>Pequeno explorador</h1><div class="stars" id="stars">⭐ 0</div></header>
 <div id="tip" hidden>🔇 A voz não tocou. Aumente o volume e confira se o aparelho tem a voz em português instalada (Configurações → Acessibilidade → Saída de texto para fala).</div>
 <main id="app"></main>
@@ -262,7 +274,8 @@ shp:{name:'Formas',sub:'Planas e 3D',col:'#ff8c1a',ic:'🔷',items:SH.map(([a,s,
 col:{name:'Cores',sub:'E mistura de cores',col:'#8e44ad',ic:'🎨',items:[...CO.map(([a,h,ex])=>({vis:`<div style="width:55%;max-width:220px">${blob(h)}</div><div class="ex">${ex.map(x=>x[0]).join(' ')}</div>`,lbl:cap(a),th:`<div style="width:52px">${blob(h)}</div>`,say:`${cap(a)}! Como ${ex[0][2]} ${ex[0][1]}, ${ex[1][2]} ${ex[1][1]} e ${ex[2][2]} ${ex[2][1]}.`})),...MIX.map(([a,b,c])=>({vis:`<div class="mix">${blob(CO[CI[a]][1])}+${blob(CO[CI[b]][1])}=${blob(CO[CI[c]][1])}</div>`,lbl:`${cap(a)} + ${b} = ${c}`,th:'🎨',say:`${cap(a)} e ${b} fazem ${c}!`}))]},
 pos:{name:'Onde está?',sub:'Embaixo, dentro, longe…',col:'#e0457b',ic:'📦',n:3,items:POS.map(([id,l,s,a,aS,b])=>({vis:sv(b),lbl:l,th:sv(b),say:s}))},
 bra:{name:'Brasil',sub:'Estados e regiões',col:'#009c3b',ic:'🇧🇷',n:3,items:BRI},
-maze:{name:'Labirinto',sub:'Ache a saída',col:'#2a9d8f',ic:'🧩',maze:1}
+maze:{name:'Labirinto',sub:'Ache a saída',col:'#2a9d8f',ic:'🧩',maze:1},
+par:{name:'Ache os pares',sub:'Junte as peças iguais',col:'#0f766e',ic:'🀄',par:1}
 };
 
 // ================= question makers =================
@@ -310,7 +323,7 @@ const pop=(x,y,ch)=>{for(let k=0;k<6;k++){const p=document.createElement('div');
 
 const tile=([k,w])=>`<button class="world${w.fresh?' new':''}" data-a="world" data-w="${k}" style="background:${w.col}"><div class="ic">${w.ic}</div><div><b>${w.name}</b><span>${w.sub}</span></div></button>`;
 const backA=()=>`<button class="btn" data-a="world" data-w="ann" style="margin-bottom:12px;font-size:18px">← ${W.ann.name}</button>`;
-const anne=()=>{app.innerHTML=`<section class="wtop" style="background:${W.ann.col}"><div class="ic">🌈</div><h2>${W.ann.name}</h2></section><div class="worlds">${Object.entries(W).filter(([k,w])=>!(w.emi||w.tod||w.ann||w.dan)).map(([k,w])=>tile([k,{...w,fresh:0}])).join('')}</div>`};
+const anne=()=>{app.innerHTML=`<section class="wtop" style="background:${W.ann.col}"><div class="ic">🌈</div><h2>${W.ann.name}</h2></section><div class="worlds">${Object.entries(W).filter(([k,w])=>!(w.emi||w.tod||w.ann||w.dan)).map(([k,w])=>tile([k,{...w,fresh:w.par}])).join('')}</div>`};
 const home=()=>{app.innerHTML=`<section class="hero"><span class="fl" style="right:14px;top:12px">🦁</span><span class="fl" style="right:70px;bottom:10px;animation-delay:.6s">🐳</span><span class="fl" style="right:18px;bottom:52px;animation-delay:1.2s">🌈</span><h2>Vamos aprender<br>e brincar!</h2><p>Escolha um mundo. Toque nas coisas para ouvir.</p></section><div class="worlds">${Object.entries(W).filter(([k,w])=>w.emi||w.tod||w.ann||w.dan).map(tile).join('')}</div><p class="note">Ligue o som para ouvir todas as palavras.</p>`};
 const world=()=>{const w=W[S.w];app.innerHTML=backA()+`<section class="wtop" style="background:${w.col}"><div class="ic">${w.ic}</div><h2>${w.name}</h2></section><div class="modes"><button class="mode" data-a="learn"><i>📖</i>Aprender</button><button class="mode" data-a="play"><i>🎮</i>Jogar</button></div>`};
 const learn=()=>{const w=W[S.w],it=w.items[S.i];app.innerHTML=`<button class="card" data-a="say" aria-label="Ouvir de novo"><div class="vis">${it.vis}</div><div class="lbl">${it.lbl}</div></button><div class="nav"><button class="btn" data-a="prev" aria-label="Voltar">◀</button><button class="btn" data-a="say" aria-label="Ouvir">🔊</button><button class="btn" data-a="next" aria-label="Próximo">▶</button></div><div class="thumbs">${w.items.map((x,i)=>`<button class="th${i===S.i?' on':''}" data-a="jump" data-i="${i}">${x.th}</button>`).join('')}</div>`;speak(it.say)};
@@ -342,12 +355,38 @@ const move=dir=>{if(!M||M.won)return;const {n,c}=M,i=M.p,k={up:['n',-n],down:['s
  M.p=i+k[1];if(!M.trail.includes(M.p))M.trail.push(M.p);sfx.step();speak({up:'Cima!',down:'Baixo!',left:'Esquerda!',right:'Direita!'}[dir]);
  if(M.p===n*n-1){M.won=true;addStar();drawMaze();sfx.win();const r=document.getElementById('mz').getBoundingClientRect();pop(r.left+r.width/2,r.top+r.height/2,['⭐','🎉','✨']);speak(`Eba! Você achou ${M.g[1]}! O próximo labirinto é maior!`)}else document.getElementById('mz').innerHTML=mazeSvg()};
 
-const render=()=>{starEl.textContent='⭐ '+S.stars;if(S.view==='maze')return startMaze();if(S.view==='emily'){if(window.EMILY)return window.EMILY.home();S.view='home'}if(S.view==='daniel'){if(window.EMILY)return window.EMILY.daniel();S.view='home'}({home,world,learn,tod,tsound,tpop,tcount,anne}[S.view]||home)()};
+// ================= ache os pares (mahjong infantil) =================
+// Peça livre = nenhuma peça por cima. Cada figura aparece só em 2 peças, então o jogo nunca trava.
+const PLV=[[[4,3]],[[4,3],[2,1]],[[4,4],[2,2]],[[4,4],[3,2]],[[4,4],[3,3],[1,1]],[[4,5],[3,4]],[[4,5],[3,4],[2,2]]];
+const PSET=[()=>AN.map(a=>[a[1],cap(a[0])]),()=>LW.map(a=>[a[1],a[0]]),()=>LN.map((n,i)=>[String.fromCharCode(65+i),n]),()=>Array.from({length:20},(_,i)=>[i+1,nw(i+1)])];
+let G=null,plv=0;try{plv=+localStorage.getItem('lxpt-pares')||0}catch(e){}
+const pfree=(t,ts)=>!t.off&&!ts.some(o=>!o.off&&o.z>t.z&&Math.abs(o.x-t.x)<2&&Math.abs(o.y-t.y)<2);
+const pdeal=()=>{const L=PLV[Math.min(plv,PLV.length-1)],[w,h]=L[0];
+ for(;;){const ts=L.flatMap(([c,r],z)=>Array.from({length:c*r},(_,i)=>({z,x:w-c+2*(i%c),y:h-r+2*Math.floor(i/c),off:0}))),f=shuf(PSET[plv%4]()).slice(0,ts.length/2);let ok=true;
+  for(const q of f){const fr=shuf(ts.filter(t=>pfree(t,ts)));if(fr.length<2){ok=false;break}fr.slice(0,2).forEach(t=>{t.f=q;t.off=1})}
+  if(ok){ts.forEach(t=>t.off=0);return{w,h,ts,sel:-1,left:f.length,won:false}}}};
+const psync=()=>{app.querySelectorAll('.mjt').forEach((b,i)=>{const t=G.ts[i],fr=pfree(t,G.ts);b.classList.toggle('lock',!t.off&&!fr);b.classList.toggle('sel',G.sel===i);b.setAttribute('aria-pressed',G.sel===i);if(t.off){b.classList.add('gone');b.disabled=true}});const n=document.getElementById('pleft');if(n)n.textContent=G.left===1?'Falta 1 par':`Faltam ${G.left} pares`};
+const startPares=()=>{G=pdeal();app.innerHTML=backA()+`<div class="mzhead"><span>Fase ${plv+1}</span><span id="pleft" aria-live="polite"></span></div><div class="mjb" style="aspect-ratio:${G.w*10}/${G.h*11}">${G.ts.map((t,i)=>`<button class="mjt" data-a="ptap" data-i="${i}" aria-label="${t.f[1]}" style="left:${t.x/G.w*50}%;top:${t.y/G.h*50}%;width:${100/G.w}%;height:${100/G.h}%;z-index:${t.z+1};--z:${t.z}"><span>${t.f[0]}</span></button>`).join('')}</div><div class="nav" id="pnav"><button class="btn" data-a="phint" style="max-width:none;font-size:22px">💡 Ajuda</button>${plv?'<button class="btn" data-a="peasy" style="max-width:none;font-size:22px">◀ Mais fácil</button>':''}</div>`;psync();speak(PLV[Math.min(plv,PLV.length-1)].length>1?'Ache os pares! Comece pelas peças de cima.':'Ache os pares! Toque em duas peças iguais.')};
+const pshake=b=>{b.classList.remove('no');void b.offsetWidth;b.classList.add('no')};
+const ptap=b=>{if(!G||G.won)return;const i=+b.dataset.i,t=G.ts[i];if(t.off)return;
+ if(!pfree(t,G.ts)){sfx.bump();pshake(b);speak('Essa está embaixo de outra!');return}
+ if(G.sel===i){G.sel=-1;sfx.tap();psync();return}
+ const o=G.ts[G.sel];
+ if(o&&o.f===t.f){o.off=t.off=1;G.sel=-1;G.left--;psync();const r=b.getBoundingClientRect();pop(r.left+r.width/2,r.top,['⭐','✨']);
+  if(G.left){sfx.good();speak(`Isso! ${t.f[1]}!`);return}
+  G.won=true;plv++;try{localStorage.setItem('lxpt-pares',plv)}catch(e){}addStar();sfx.win();speak('Eba! Você achou todos os pares!');const g=G;
+  setTimeout(()=>{if(G!==g||S.view!=='pares')return;app.innerHTML=backA()+`<div class="win"><div class="big" style="background:none;box-shadow:none">🏆</div><h2>Você achou todos os pares!</h2><p class="lbl" style="font-size:24px">Você ganhou 1 estrela!</p><div class="nav" style="flex-wrap:wrap"><button class="btn" data-a="pnext" style="max-width:none">Próxima fase ▶</button><button class="btn" data-a="peasy" style="max-width:none">🔁 De novo</button></div></div>`},900);return}
+ if(o)pshake(app.querySelector(`.mjt[data-i="${G.sel}"]`));
+ G.sel=i;sfx.tap();psync();speak(t.f[1])};
+const phint=()=>{if(!G||G.won)return;const fr=G.ts.filter(t=>pfree(t,G.ts)),s=G.ts[G.sel],m=(s?[s,...fr]:fr).find(t=>fr.some(o=>o!==t&&o.f===t.f));if(!m)return;
+ G.ts.forEach((t,i)=>{if(t.f===m.f){const b=app.querySelector(`.mjt[data-i="${i}"]`);b.classList.remove('hint');void b.offsetWidth;b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),2400)}});speak(`Olhe! ${m.f[1]}!`)};
+
+const render=()=>{starEl.textContent='⭐ '+S.stars;if(S.view==='pares')return startPares();if(S.view==='maze')return startMaze();if(S.view==='emily'){if(window.EMILY)return window.EMILY.home();S.view='home'}if(S.view==='daniel'){if(window.EMILY)return window.EMILY.daniel();S.view='home'}({home,world,learn,tod,tsound,tpop,tcount,anne}[S.view]||home)()};
 
 // ================= events =================
-document.getElementById('home').onclick=()=>{sfx.tap();S.view='home';Q=null;M=null;try{speechSynthesis.cancel()}catch(e){}render()};
+document.getElementById('home').onclick=()=>{sfx.tap();S.view='home';Q=null;M=null;G=null;try{speechSynthesis.cancel()}catch(e){}render()};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,w=S.w&&W[S.w];
-if(a==='world'){sfx.tap();S.w=b.dataset.w;Q=null;if(W[S.w].maze){S.view='maze';render();return}if(W[S.w].tod){S.view='tod';render();speak('Mundo da Sophie!');return}if(W[S.w].emi){S.view='emily';render();return}if(W[S.w].dan){S.view='daniel';render();return}if(W[S.w].ann){S.view='anne';render();speak(W.ann.name+'!');return}S.view='world';render();speak(W[S.w].name)}
+if(a==='world'){sfx.tap();S.w=b.dataset.w;Q=null;if(W[S.w].maze){S.view='maze';render();return}if(W[S.w].par){S.view='pares';render();scrollTo({top:0});return}if(W[S.w].tod){S.view='tod';render();speak('Mundo da Sophie!');return}if(W[S.w].emi){S.view='emily';render();return}if(W[S.w].dan){S.view='daniel';render();return}if(W[S.w].ann){S.view='anne';render();speak(W.ann.name+'!');return}S.view='world';render();speak(W[S.w].name)}
 else if(a==='learn'){sfx.tap();S.view='learn';S.i=0;render()}
 else if(a==='say'){sfx.tap();speak(w.items[S.i].say)}
 else if(a==='prev'||a==='next'){sfx.tap();S.i=(S.i+(a==='next'?1:-1)+w.items.length)%w.items.length;render();document.querySelector('.th.on')?.scrollIntoView({block:'nearest'})}
@@ -364,6 +403,10 @@ else if(a==='cnt'){if(b.querySelector('b'))return;C.c++;b.insertAdjacentHTML('be
  if(C.c===C.n){sfx.good();addStar();speak(`${nwf(C.n,C.e[3])}! ${nwf(C.n,C.e[3])} ${C.n===1?C.e[1]:C.e[2]}! Eba!`);const r=b.getBoundingClientRect();pop(r.left+r.width/2,r.top,['⭐','🎉','✨']);document.getElementById('cn').innerHTML='<button class="btn" data-a="tgo" data-g="tcount" style="max-width:none">Mais! ▶</button>'}else speak(nwf(C.c,C.e[3])+'!')}
 else if(a==='tcask'){speak(`Vamos contar ${C.e[3]?'as':'os'} ${C.e[2]}! Toque em cada um.`)}
 else if(a==='mnext'){sfx.tap();S.lvl++;save();startMaze()}
+else if(a==='ptap')ptap(b)
+else if(a==='phint')phint()
+else if(a==='pnext'){sfx.tap();startPares()}
+else if(a==='peasy'){sfx.tap();plv=Math.max(0,plv-1);try{localStorage.setItem('lxpt-pares',plv)}catch(e){}startPares()}
 else if(a==='mredo'){sfx.tap();startMaze()}
 else if(a==='pick'){if(b.classList.contains('bad')||Q.lock)return;const c=Q.cur,o=c.opts[+b.dataset.k];
  if(o.ok){Q.lock=true;b.classList.add('good');sfx.good();const r=b.getBoundingClientRect();pop(r.left+r.width/2,r.top,['⭐','🎉','✨']);if(!c.miss){Q.got++;addStar()}
