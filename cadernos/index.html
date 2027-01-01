@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png"><meta name="theme-color" content="#fdf4e6">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Marcellus&family=Pacifico&family=Playfair+Display:ital,wght@1,500&family=Marck+Script&family=Rouge+Script&family=Tektur:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Marcellus&family=Pacifico&family=Playfair+Display:ital,wght@1,500&family=Marck+Script&family=Nunito:wght@500;700&family=Rouge+Script&family=Tektur:wght@800&display=swap">
 <style>
 :root{color-scheme:light;--bg:#fdf4e6;--ink:#1f1b18;--soft:#8a8078;--teal:#2b8199;--line:#e8dcc8;--paper:#fffdf8;--rule:#c9dbe6;--margin:#e7a3a3}
 *{box-sizing:border-box;min-width:0}
@@ -112,6 +112,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .rus #dia{text-align:center;padding:8px 16px 0;color:#8d4051}.rus #tit{text-align:center;padding:0 16px}
 .rus ::placeholder{color:#c08c97}
 #matri{display:none;width:58px;height:69px;margin:12px auto -4px}.rus #matri{display:block}
+.rus #txt,.rus #eco,.rus #folha .lp textarea,.rus #folha .lp div,.rus #vocab .lp textarea,.rus #vocab .lp div{font-family:Nunito,Roboto,sans-serif;font-weight:500;font-size:20px}.rus #tit{font-family:Nunito,Roboto,sans-serif;font-size:27px}.rus #vcTit{font:700 20px Nunito,Roboto,sans-serif}
+@media(max-width:619px){.rus #vcL .lp textarea,.rus #vcL .lp div{font-size:17px}}
 #bVoc{background:#7d1a30;color:#fff}
 #vocab{width:100%;max-width:760px;margin:0 auto;align-self:flex-start;color:#4d0d1e;--l:34px;--v:#4d0d1e;display:grid;gap:12px}
 #vocab section{background:#fdf5e8;border:2px solid var(--v)}
@@ -563,7 +565,7 @@ const isoDia=d=>`${d.getFullYear()}-${h2(d.getMonth()+1)}-${h2(d.getDate())}`,me
 function abreDiaPl(s){const x=lista().find(q=>dataDe(q)===s);if(x)pagina=x.id;else{criaNova();nova.data=s;nova.n=meioDia(s)}}
 function pintaFolha(){
   const c=cad(alvo);if(!c)return;
-  const V=vista==='vocab';$('vocab').hidden=!V;$('caderno').classList.toggle('rus',ehRus(c));
+  const V=vista==='vocab';$('vocab').hidden=!V;$('caderno').classList.toggle('rus',ehRus(c));letra();
   const C=ehCal(c);$('caderno').classList.toggle('cal',C);$('agenda').hidden=!C;$('bLetra').style.visibility=C?'hidden':'';
   $('planner').hidden=true;$('caderno').classList.remove('plan');
   if(C){$('humor').hidden=$('folha').hidden=$('ficha').hidden=$('livros').hidden=$('bApaga').hidden=$('bMais').hidden=$('calco').hidden=true;$('caderno').classList.remove('rosa','diario','verdinho','papiro','mat','port','geo');$('nomeCad').textContent=c.nome;pintaCal();return}
@@ -572,7 +574,8 @@ function pintaFolha(){
   const E=vista==='estante',F=ehFicha(),P=ehPlan(c);
   $('planner').hidden=!P;$('caderno').classList.toggle('plan',P);if(P&&!pagina)abreDiaPl(isoDia(new Date()));
   $('folha').hidden=F||P||V;$('ficha').hidden=!F||E;$('livros').hidden=!E;$('caderno').classList.toggle('rosa',F&&!E);$('caderno').classList.toggle('diario',alvo==='diario');$('caderno').classList.toggle('verdinho',alvo==='ciencias');$('caderno').classList.toggle('papiro',alvo==='historia');$('caderno').classList.toggle('mat',alvo==='matematica');$('caderno').classList.toggle('port',alvo==='portugues');$('caderno').classList.toggle('geo',alvo==='geografia');lugarFotos();letra();
-  $('bLetra').hidden=$('bApaga').hidden=$('calco').hidden=F;$('bMais').hidden=!F;
+  $('bApaga').hidden=$('calco').hidden=F;$('bLetra').hidden=F||ehRus(c); // russo: sempre letra de forma, para aprender o alfabeto
+  $('bMais').hidden=!F;
   $('bNova').textContent=E?'+ Estante':F?'+ Ficha':P?'+ Dia':'+ Página';
   if(E){$('nomeCad').textContent=c.nome;pintaLivros();estado();return}
   $('bNova').disabled=false;
@@ -767,7 +770,7 @@ $('bApaga').onclick=()=>{const l=lista(),i=l.findIndex(x=>x.id===pagina),x=l[i],
   pagina=viz;pintaFolha()};
 $('bVolta').onclick=()=>location.hash=vista==='estante'?'leitura':vista==='humor'?'diario':vista==='vocab'?alvo:'estante';
 const chaveLetra=()=>alvo==='diario'?'cadernos:letraDiario':'cadernos:letra'; // o diário lembra a própria letra
-let semGuardar={};const letra=m=>{const k=chaveLetra();if(m!==undefined){semGuardar[k]=m;ls.set(k,m)}$('mesa').classList.toggle('mao',semGuardar[k]??ls.get(k)??true)};
+let semGuardar={};const letra=m=>{const k=chaveLetra();if(m!==undefined){semGuardar[k]=m;ls.set(k,m)}$('mesa').classList.toggle('mao',!ehRus(cad(alvo))&&(semGuardar[k]??ls.get(k)??true))};
 $('bLetra').onclick=()=>letra(!$('mesa').classList.contains('mao'));
 
 /* ---------- vocabulário do caderno de russo: página { voc, tit, txt: revisão, ck: [5], sem: [7], lin: {n:{w,m,p,ok}} } ---------- */
