@@ -1,5 +1,5 @@
 // Meus cadernos: funciona sem internet. Ao atualizar, mude a versão (só apaga os caches dos cadernos, nunca os do jogo).
-const VERSAO=4, CACHE='cadernos-v'+VERSAO;
+const VERSAO=5, CACHE='cadernos-v'+VERSAO;
 const FIXOS=['./','index.html','site.js','desenhos.js','manifest.webmanifest','icone-192.png','icone-512.png','globo/globo.js',...['mapa.json','cidades.json','mares.json','internmap.min.js','d3-array.min.js','d3-geo.min.js','topojson-client.min.js'].map(f=>'globo/'+f),...['arabesco','bolinhas','jardim','espirais','diario','estrelas','campo','xadrez','floral','ursinhos','lilases'].map(f=>'capas/'+f+'.jpg')];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FIXOS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('cadernos-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())
